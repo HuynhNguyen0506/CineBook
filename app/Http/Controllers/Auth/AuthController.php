@@ -151,16 +151,13 @@ class AuthController extends Controller
             'email.unique' => 'Email này đã được đăng ký.',
         ]);
 
-
-        $user = new User();
-
-        $user -> name = $request -> name;
-        $user -> phone = $validatedData['phone'];
-        $user -> email = $validatedData['email'];
-        $user -> role = 'user';
-        $user -> password = Hash::make($validatedData['password']);
-
-        $user -> save();
+        User::create([
+            'name' => $request -> name,
+            'phone' => $validatedData['phone'],
+            'email' => $validatedData['email'],
+            'role' => 'user',
+            'password' => Hash::make($validatedData['password']),
+        ]);
 
         return redirect()->route('login') ->with('success', 'Đăng ký tài khoản thành công! Vui lòng đăng nhập.');
 
