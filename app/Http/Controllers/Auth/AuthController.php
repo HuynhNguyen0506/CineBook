@@ -19,6 +19,7 @@ class AuthController extends Controller
     }
 
     public function logout(Request $request){
+        Auth::logout();
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
@@ -38,13 +39,12 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->login) -> orWhere('phone', $request->login) -> first();
         if ($user && Hash::check($request->password, $user->password)) {
-            $request -> session() -> regenerate();
             Auth::login($user);
+            $request->session()->regenerate();
             session([
                 'id' => $user->id,
                 'email' => $user->email,
                 'phone' => $user->phone,
-                'username' => $user->username,
                 'role' => $user->role,
             ]);
             return redirect()->route('home') -> with('success', 'Đăng nhập thành công!');
@@ -136,6 +136,7 @@ class AuthController extends Controller
 
     public function submitRegister(Request $request){
         $validatedData = $request->validate([
+            'name' => 'required|string|max:100',
             'password' => 'required|string|min:6|confirmed',
 
             'phone' => [
@@ -154,7 +155,7 @@ class AuthController extends Controller
         ]);
 
         User::create([
-            'name' => $request -> name,
+            'name' => $validatedData['name'],
             'phone' => $validatedData['phone'],
             'email' => $validatedData['email'],
             'role' => 'user',

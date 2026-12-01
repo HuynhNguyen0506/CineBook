@@ -1,33 +1,58 @@
 <?php
 
-use App\Http\Controllers\Admin\CinemaController;
+use App\Http\Controllers\Auth\AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\MovieController;
-use App\Http\Controllers\Admin\PricingController;
-use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\ReviewController;
-use App\Http\Controllers\Admin\ShowtimeController;
+use App\Http\Controllers\Admin\MovieAdminController;
+use App\Http\Controllers\Admin\ShowtimeAdminController;
+use App\Http\Controllers\Admin\CinemaAdminController;
+use App\Http\Controllers\Admin\ScreenAdminController;
+use App\Http\Controllers\Admin\SeatAdminController;
+use App\Http\Controllers\Admin\BookingAdminController;
+use App\Http\Controllers\Admin\ReviewAdminController;
+use App\Http\Controllers\Admin\PricingAdminController;
+use App\Http\Controllers\Admin\ReportAdminController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(['admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'dashboard']) -> name('dashboard');
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('login', [AdminAuthController::class, 'login'])->name('login');
+    Route::post('login', [AdminAuthController::class, 'submitLogin'])->name('submit');
 
-    Route::get('/cinemas', [CinemaController::class, 'cinemas']) -> name('cinemas');
-    Route::post('/cinemas', [CinemaController::class, 'createCinemas']) -> name('create.cinemas');
-    Route::put('/cinemas', [CinemaController::class, 'updateCinemas']) -> name('update.cinemas');
+    Route::middleware(['admin'])->group(function () {
+        Route::post('logout', [AdminAuthController::class, 'logout'])->name('logout');
 
-    Route::get('/movies', [MovieController::class, 'movies']) -> name('movies');
-    Route::post('/movies', [MovieController::class, 'createMovies']) -> name('create.movies');
-    Route::put('/movies', [MovieController::class, 'updateMovies']) -> name('update.movies');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('/showtimes', [ShowtimeController::class, 'showtimes']) -> name('showtimes');
-    Route::post('/showtimes', [ShowtimeController::class, 'createShowtimes']) -> name('create.showtimes');
-    Route::put('/showtimes', [ShowtimeController::class, 'updateShowtimes']) -> name('update.showtimes');
+        // Quản lý phim
+        Route::resource('movies', MovieAdminController::class)->except('show');
 
-    Route::get('/pricing', [PricingController::class, 'pricing']) -> name('pricing');
+        // Quản lý suất chiếu
+        Route::resource('showtimes', ShowtimeAdminController::class)->except('show');
 
-    Route::get('/reports', [ReportController::class, 'reports']) -> name('reports');
+        // Quản lý rạp, phòng chiếu và ghế
+        Route::resource('cinemas', CinemaAdminController::class)->except('show');
+        Route::resource('screens', ScreenAdminController::class)->except('show');
+        Route::resource('seats', SeatAdminController::class)->except('show');
+        Route::get('pricing', [PricingAdminController::class, 'index'])->name('pricing.index');
+        Route::post('pricing', [PricingAdminController::class, 'store'])->name('pricing.store');
+        Route::put('pricing/{pricing}', [PricingAdminController::class, 'update'])->name('pricing.update');
+        Route::delete('pricing/{pricing}', [PricingAdminController::class, 'destroy'])->name('pricing.destroy');
+        Route::get('reports', [ReportAdminController::class, 'index'])->name('reports.index');
 
-    Route::get('/reviews', [ReviewController::class, 'reviews']) -> name('reviews');
+        // Quản lý đặt vé
+        Route::get('/bookings', [BookingAdminController::class, 'index'])
+            ->name('bookings.index');
 
+        Route::get('/bookings/{booking}', [BookingAdminController::class, 'show'])
+            ->name('bookings.show');
+
+        // Quản lý đánh giá
+        Route::get('/reviews', [ReviewAdminController::class, 'index'])
+            ->name('reviews.index');
+
+        Route::patch('/reviews/{review}', [ReviewAdminController::class, 'update'])
+            ->name('reviews.update');
+        Route::delete('/reviews/{review}', [ReviewAdminController::class, 'destroy'])
+            ->name('reviews.destroy');
+
+    }); 
 });

@@ -5,14 +5,15 @@ require __DIR__.'/client.php';
 require __DIR__.'/admin.php';
 require __DIR__.'/auth.php';
 
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Client\ReviewController;
+use App\Http\Controllers\Client\MovieController;
 
-Route::get('/test-mail', function () {
-    Mail::raw('This is a test email from CineBook Laravel project!', function ($message) {
-        $message->to('kiamebk2023@gmail.com')
-                ->subject('CineBook - Test Email');
-    });
+Route::get('/home', [HomeController::class, 'home'])->name('home.page');
+Route::get('/', [HomeController::class, 'home'])->name('home');
 
-    return 'Test email sent successfully!';
-});
+Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
+Route::get('/movies/{movie}', [MovieController::class, 'show'])->name('movies.show');
+
+Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');

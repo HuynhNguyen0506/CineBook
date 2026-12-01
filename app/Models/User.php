@@ -28,6 +28,9 @@ class User extends Authenticatable
         'role',
         'avatar',
         'status',
+        'age',
+        'city_id',
+        'preferred_language',
     ];
 
     /**
@@ -56,5 +59,14 @@ class User extends Authenticatable
         public function city()
     {
         return $this->belongsTo(City::class);
+    }
+
+        public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Http\Middleware;
 
-use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -16,20 +15,20 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Kiểm tra đăng nhập
-        if (!$request->session()->has('id')) {
-            return redirect()->route('login')
+        if (!auth()->check()) {
+            return redirect()->route('admin.login')
                 ->with('error', 'Vui lòng đăng nhập để tiếp tục.');
         }
 
-        // Lấy thông tin người dùng
-        $user = User::find($request->session()->get('id'));
-
-        // Kiểm tra tài khoản và quyền Admin
-        if (!$user || $user->role !== 'admin') {
-            abort(403, '');
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Bạn không có quyền truy cập trang quản trị.');
         }
 
-        return $next($request);
+        $response = $next($request);
+
+        $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        $response->headers->set('Pragma', 'no-cache');
+        $response->headers->set('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+        return $response;
     }
 }

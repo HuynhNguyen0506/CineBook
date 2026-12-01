@@ -1,5 +1,4 @@
-<<<<<<< HEAD
-
+# CineBook
 
 ## 1. Công nghệ sử dụng
 
@@ -130,25 +129,26 @@ Tạo APP_KEY:
 php artisan key:generate
 ```
 
-### Bước 4: Tạo database bằng phpMyAdmin
+### Bước 4: Chọn database trong phpMyAdmin
 
 1. Mở XAMPP Control Panel.
 2. Nhấn Start tại MySQL.
 3. Truy cập http://localhost/phpmyadmin.
-4. Chọn New.
-5. Tạo database có tên:
+4. Nếu chưa có database, chọn New và tạo database có tên:
 
 ```text
 cinebook
 ```
 
-6. Chọn Collation:
+5. Chọn Collation:
 
 ```text
 utf8mb4_unicode_ci
 ```
 
-7. Nhấn Create.
+6. Nhấn Create.
+
+Nếu bạn đã có database CineBook với dữ liệu cần giữ, hãy dùng database đó; không xóa hoặc tạo lại database.
 
 ### Bước 5: Cấu hình kết nối MySQL
 
@@ -171,19 +171,15 @@ Nếu MySQL trên máy có mật khẩu, hãy nhập mật khẩu thực tế v�
 php artisan config:clear
 ```
 
-### Bước 7: Chạy Migration
+### Bước 7: Kiểm tra Migration trước khi chạy
 
 ```bash
-php artisan migrate
+php artisan migrate:status
 ```
 
-Migration sẽ tự động tạo các bảng trong database `cinebook`.
+Chỉ chạy `php artisan migrate` trên database trống hoặc sau khi đã xác nhận các migration đang chờ phù hợp với schema và đã sao lưu dữ liệu. Không dùng `migrate:fresh` hoặc `rollback` trên database cần giữ.
 
-Nếu dự án đã có Seeder:
-
-```bash
-php artisan db:seed
-```
+Seeder hiện chỉ tạo tài khoản người dùng thử, không tạo tài khoản quản trị. Không chạy seeder trên database hiện tại nếu bạn không muốn thêm dữ liệu mẫu.
 
 ### Bước 8: Chạy dự án
 
@@ -194,6 +190,12 @@ php artisan serve
 Truy cập:
 
 http://127.0.0.1:8000
+
+Để chạy thông báo nhắc suất chiếu định kỳ trong môi trường demo, mở terminal thứ hai và chạy:
+
+```bash
+php artisan schedule:work
+```
 
 ---
 
@@ -436,6 +438,3 @@ Các thành viên cần trao đổi và thống nhất tên bảng, tên cột, 
 ---
 
 *README này là tài liệu hướng dẫn cài đặt và quy trình làm việc chung của nhóm CineBook. Các thành viên cần đọc và thực hiện đúng hướng dẫn trước khi bắt đầu phát triển chức năng.*
-=======
-# CineBook
->>>>>>> origin/main
