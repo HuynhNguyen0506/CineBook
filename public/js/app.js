@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.seat input:not(:disabled)').forEach(input=>input.addEventListener('change',()=>{const selected=document.querySelectorAll('.seat input:checked');if(selected.length>10){input.checked=false;alert('Bạn chỉ có thể chọn tối đa 10 ghế trong một đơn.');}}));});
