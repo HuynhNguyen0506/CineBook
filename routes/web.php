@@ -8,10 +8,6 @@ require __DIR__.'/auth.php';
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
 Route::get('/test-mail', function () {
     Mail::raw('This is a test email from CineBook Laravel project!', function ($message) {
         $message->to('kiamebk2023@gmail.com')

@@ -7,5 +7,7 @@ use Illuminate\Http\Request;
 
 class CinemaController extends Controller
 {
-    //
+    public function cinemas(){
+        return view('admin.cinemas.index');
+    }
 }
