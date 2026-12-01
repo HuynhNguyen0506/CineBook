@@ -41,7 +41,7 @@
     {{-- Doanh thu --}}
     <div class="col-12">
         <div class="stat-card">
-            <div class="text-secondary">Tổng doanh thu mô phỏng</div>
+            <div class="text-secondary">Tổng doanh thu</div>
 
             <div class="display-5 fw-bold text-info">
                 {{ number_format($revenue) }}đ
@@ -50,7 +50,7 @@
     </div>
 
 </div>
-
+        
 {{-- Các chức năng quản trị --}}
 <div class="panel mt-4">
 
