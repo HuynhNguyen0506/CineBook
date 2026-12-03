@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cinema;
 use App\Models\Movie;
 use App\Models\Screen;
 use App\Models\Showtime;
@@ -12,12 +13,70 @@ use Illuminate\Validation\ValidationException;
 
 class ShowtimeAdminController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $showtimes = Showtime::with(['movie', 'screen.cinema'])
-            ->latest('start_at')->paginate(15);
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'movie_id' => 'nullable|integer|exists:movies,id',
+            'cinema_id' => 'nullable|integer|exists:cinemas,id',
+            'status' => 'nullable|string|max:30',
+            'date_from' => 'nullable|date_format:Y-m-d',
+            'date_to' => 'nullable|date_format:Y-m-d',
+        ]);
 
-        return view('admin.showtimes.index', compact('showtimes'));
+        $showtimeStatuses = Showtime::query()
+            ->whereNotNull('status')
+            ->distinct()
+            ->orderBy('status')
+            ->pluck('status');
+        $query = Showtime::with(['movie', 'screen.cinema']);
+
+        if (!empty($filters['q'])) {
+            $keyword = $filters['q'];
+            $query->where(function ($builder) use ($keyword) {
+                $builder->whereHas('movie', function ($movieQuery) use ($keyword) {
+                    $movieQuery->where('title', 'like', "%{$keyword}%");
+                })->orWhereHas('screen', function ($screenQuery) use ($keyword) {
+                    $screenQuery->where('name', 'like', "%{$keyword}%")
+                        ->orWhereHas('cinema', function ($cinemaQuery) use ($keyword) {
+                            $cinemaQuery->where('name', 'like', "%{$keyword}%");
+                        });
+                });
+            });
+        }
+
+        if (!empty($filters['movie_id'])) {
+            $query->where('movie_id', $filters['movie_id']);
+        }
+
+        if (!empty($filters['cinema_id'])) {
+            $query->whereHas('screen', function ($screenQuery) use ($filters) {
+                $screenQuery->where('cinema_id', $filters['cinema_id']);
+            });
+        }
+
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (!empty($filters['date_from'])) {
+            $query->whereDate('start_at', '>=', $filters['date_from']);
+        }
+
+        if (!empty($filters['date_to'])) {
+            $query->whereDate('start_at', '<=', $filters['date_to']);
+        }
+
+        $showtimes = $query->latest('start_at')->paginate(15)->withQueryString();
+        $movies = Movie::orderBy('title')->get(['id', 'title']);
+        $cinemas = Cinema::orderBy('name')->get(['id', 'name']);
+
+        return view('admin.showtimes.index', compact(
+            'showtimes',
+            'movies',
+            'cinemas',
+            'showtimeStatuses'
+        ));
     }
 
     public function create()

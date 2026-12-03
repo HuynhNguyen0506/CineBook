@@ -43,7 +43,7 @@ class PricingAdminController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string|max:150',
-            'seat_type' => 'nullable|in:Gold,Platinum,Box',
+            'seat_type' => 'nullable|in:standard,vip,couple',
             'day_type' => 'required|in:all,weekday,weekend',
             'start_time' => 'nullable|required_with:end_time|date_format:H:i',
             'end_time' => 'nullable|required_with:start_time|date_format:H:i',

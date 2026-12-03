@@ -9,7 +9,17 @@
     <div class="content-panel">
         <div class="table-responsive">
             <table class="table align-middle mb-0">
-                <thead><tr><th>Mã vé</th><th>Phim</th><th>Suất chiếu</th><th>Ghế</th><th>Tổng tiền</th><th>Trạng thái</th><th></th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Mã vé</th>
+                        <th>Phim</th>
+                        <th>Suất chiếu</th>
+                        <th>Ghế</th>
+                        <th>Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th></th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse($bookings as $b)
                         <tr>
@@ -38,12 +48,22 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center py-5"><div class="fs-1 mb-2">🎟️</div><strong>Bạn chưa có đơn đặt vé</strong><div class="mt-2"><a href="{{ route('movies.index') }}">Khám phá phim</a></div></td></tr>
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="fs-1 mb-2">🎟️</div>
+                                <strong>Bạn chưa có đơn đặt vé</strong>
+                                <div class="mt-2">
+                                    <a href="{{ route('movies.index') }}">Khám phá phim</a>
+                                </div>
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $bookings->links() }}</div>
+        <div class="mt-3">
+            {{ $bookings->links() }}
+        </div>
     </div>
 </div>
 @endsection

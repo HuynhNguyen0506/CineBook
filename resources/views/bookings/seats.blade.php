@@ -16,8 +16,15 @@
                 <div class="seat-row">
                     <span class="row-label">{{ $row }}</span>
                     @foreach($seats as $seat)
-                        <label class="seat {{ in_array($seat->id, $taken) ? 'taken' : '' }} {{ in_array($seat->seat_type, ['Platinum', 'Box'], true) ? 'vip' : '' }}">
-                            <input type="checkbox" name="seats[]" value="{{ $seat->id }}" data-price="{{ $seatPrices[$seat->id] ?? $showtime->base_price }}" {{ in_array($seat->id, $taken) ? 'disabled' : '' }}>
+                        @php($isVip = in_array($row, $vipRows, true))
+                        <label class="seat {{ in_array($seat->id, $taken) ? 'taken' : '' }} {{ $isVip ? 'vip' : '' }}">
+                            <input
+                                type="checkbox"
+                                name="seats[]"
+                                value="{{ $seat->id }}"
+                                data-price="{{ $seatPrices[$seat->id] ?? $showtime->base_price }}"
+                                {{ in_array($seat->id, $taken) ? 'disabled' : '' }}
+                            >
                             <span>{{ $seat->seat_number }}</span>
                         </label>
                     @endforeach
@@ -25,7 +32,7 @@
             @endforeach
         </div>
         <div class="seat-legend my-4">
-            <span>Ghế trống</span><span class="legend-vip">Ghế cao cấp</span><span class="legend-taken">Đã đặt</span>
+            <span>Ghế thường</span><span class="legend-vip">Ghế VIP</span><span class="legend-taken">Đã đặt</span>
         </div>
         <p id="seat-message" class="alert alert-warning py-2" role="status" hidden></p>
         <div class="seat-summary">

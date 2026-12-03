@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\BookingDetail;
 use App\Models\Notification;
-use App\Models\Pricing;
 use App\Models\Seat;
 use App\Models\Showtime;
 use App\Models\ShowtimeSeat;
@@ -31,9 +30,12 @@ class BookingController extends Controller
             ->pluck('seat_id')
             ->all();
         $seatPrices = $showtime->screen->seats
-            ->mapWithKeys(fn (Seat $seat) => [$seat->id => $this->ticketPrice($showtime, $seat->seat_type)]);
+            ->mapWithKeys(function (Seat $seat) use ($showtime) {
+                return [$seat->id => $this->ticketPrice($showtime, $seat)];
+            });
+        $vipRows = $this->vipRows($showtime);
 
-        return view('bookings.seats', compact('showtime', 'taken', 'seatPrices'));
+        return view('bookings.seats', compact('showtime', 'taken', 'seatPrices', 'vipRows'));
     }
 
     public function store(Request $request, Showtime $showtime)
@@ -62,6 +64,19 @@ class BookingController extends Controller
                 abort(422, 'Một hoặc nhiều ghế không thuộc phòng chiếu này.');
             }
 
+            $vipRows = $this->vipRows($lockedShowtime);
+            $seatTypes = $showtimeSeats
+                ->map(fn (ShowtimeSeat $showtimeSeat) => in_array(
+                    $showtimeSeat->seat->row_label,
+                    $vipRows,
+                    true
+                ) ? 'vip' : 'regular')
+                ->unique();
+
+            if ($seatTypes->count() > 1) {
+                abort(422, 'Một đơn chỉ được chọn một loại ghế: ghế thường hoặc ghế VIP.');
+            }
+
             if ($showtimeSeats->contains(fn (ShowtimeSeat $seat) => $seat->status !== 'available')) {
                 abort(409, 'Một hoặc nhiều ghế vừa được người khác giữ hoặc đặt.');
             }
@@ -72,7 +87,7 @@ class BookingController extends Controller
             $total = 0;
 
             foreach ($showtimeSeats as $showtimeSeat) {
-                $price = $this->ticketPrice($lockedShowtime, $showtimeSeat->seat->seat_type);
+                $price = $this->ticketPrice($lockedShowtime, $showtimeSeat->seat);
                 $prices[$showtimeSeat->id] = $price;
                 $total += $price;
             }
@@ -259,6 +274,20 @@ class BookingController extends Controller
         return view('bookings.ticket', compact('booking'));
     }
 
+    public function scan(Booking $booking)
+    {
+        abort_unless($booking->payment_status === 'paid', 404);
+        $booking->load(
+            'user',
+            'showtime.movie',
+            'showtime.screen.cinema',
+            'details.showtimeSeat.seat',
+            'details.ticket'
+        );
+
+        return view('bookings.ticket', compact('booking'));
+    }
+
     public function history()
     {
         $bookings = Booking::with('showtime.movie', 'showtime.screen.cinema', 'details.showtimeSeat.seat')
@@ -333,47 +362,24 @@ class BookingController extends Controller
         abort_unless($booking->user_id === auth()->id(), 403);
     }
 
-    private function ticketPrice(Showtime $showtime, string $seatType): float
+    private function ticketPrice(Showtime $showtime, Seat $seat): float
     {
-        $price = (float) $showtime->base_price;
-        $date = $showtime->start_at;
-        $dayType = $date->isWeekend() ? 'weekend' : 'weekday';
-        $time = $date->format('H:i:s');
+        $screen = $showtime->screen;
+        $isVip = in_array($seat->row_label, $this->vipRows($showtime), true);
+        return round($isVip
+            ? (float) ($screen->vip_seat_price ?? 120000)
+            : (float) ($screen->regular_seat_price ?? 90000), 2);
+    }
 
-        $rules = Pricing::where('is_active', true)
-            ->where(function ($query) use ($seatType) {
-                $query->whereNull('seat_type')->orWhere('seat_type', $seatType);
-            })
-            ->where(function ($query) use ($dayType) {
-                $query->where('day_type', 'all')->orWhere('day_type', $dayType);
-            })
-            ->where(function ($query) use ($date) {
-                $query->whereNull('valid_from')->orWhereDate('valid_from', '<=', $date->toDateString());
-            })
-            ->where(function ($query) use ($date) {
-                $query->whereNull('valid_until')->orWhereDate('valid_until', '>=', $date->toDateString());
-            })
-            ->orderByDesc('priority')
-            ->orderBy('id')
-            ->get();
+    private function vipRows(Showtime $showtime): array
+    {
+        $rows = Seat::where('screen_id', $showtime->screen_id)
+            ->distinct()
+            ->pluck('row_label')
+            ->all();
 
-        foreach ($rules as $rule) {
-            if ($rule->start_time && $rule->end_time) {
-                $inRange = $rule->start_time <= $rule->end_time
-                    ? $time >= $rule->start_time && $time <= $rule->end_time
-                    : $time >= $rule->start_time || $time <= $rule->end_time;
+        sort($rows, SORT_NATURAL);
 
-                if (!$inRange) {
-                    continue;
-                }
-            }
-
-            $value = (float) $rule->adjustment_value;
-            $price = $rule->adjustment_type === 'percentage'
-                ? $price * (1 + ($value / 100))
-                : $price + $value;
-        }
-
-        return round($price, 2);
+        return array_slice($rows, 0, 3);
     }
 }

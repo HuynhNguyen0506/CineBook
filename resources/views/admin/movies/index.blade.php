@@ -33,22 +33,38 @@
                             <td>{{ $movie->release_date?->format('d/m/Y') ?? '—' }}</td>
                             <td>{{ $movie->status }}</td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('admin.movies.edit', $movie) }}" class="btn btn-sm btn-outline-primary">Sửa</a>
-                                <form method="POST" action="{{ route('admin.movies.destroy', $movie) }}" class="d-inline"
-                                    onsubmit="return confirm('Bạn có chắc muốn xóa phim này?')">
+                                <a
+                                    href="{{ route('admin.movies.edit', $movie) }}"
+                                    class="btn btn-sm admin-action admin-action-edit"
+                                >Sửa</a>
+                                <form
+                                    method="POST"
+                                    action="{{ route('admin.movies.destroy', $movie) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Bạn có chắc muốn xóa phim này?')"
+                                >
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm admin-action admin-action-delete"
+                                    >Xóa</button>
                                 </form>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-secondary py-4">Chưa có phim nào.</td></tr>
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                Chưa có phim nào.
+                            </td>
+                        </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
 
-    <div class="mt-3">{{ $movies->links('pagination::bootstrap-5') }}</div>
+    <div class="mt-3">
+        {{ $movies->links('pagination::bootstrap-5') }}
+    </div>
 @endsection

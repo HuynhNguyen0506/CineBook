@@ -1,2 +1,5 @@
 *
 !.gitignore
+!AdminLogoutTest.php
+!AuthSeparationTest.php
+!AdminFiltersTest.php

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Quản trị CineBook')</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('images/cinebook-icon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="{{ asset('css/admin.css') }}" rel="stylesheet">
     @stack('styles')
@@ -13,7 +14,7 @@
     <div class="admin-shell">
         <aside class="admin-sidebar">
             <a class="admin-brand" href="{{ route('admin.dashboard') }}">
-                <span class="admin-brand-mark">CB</span>
+                <img class="admin-brand-mark" src="{{ asset('images/cinebook-icon.svg') }}" alt="" width="42" height="42">
                 <span><strong>CineBook</strong><small>QUẢN TRỊ</small></span>
             </a>
 
@@ -66,11 +67,12 @@
 
         <div class="admin-main">
             <header class="admin-topbar">
-                <div>
+                <div class="admin-workspace-heading">
                     <div class="admin-eyebrow">CINEBOOK ADMIN</div>
-                    <h1>@yield('title', 'Quản trị')</h1>
+                    <span>Không gian quản lý</span>
                 </div>
                 <div class="admin-user-actions">
+                    <span class="admin-user-avatar" aria-hidden="true">AD</span>
                     <span class="admin-user-name">Xin chào, {{ auth()->user()->name ?? 'Admin' }}</span>
                     <form action="{{ route('admin.logout') }}" method="POST" class="mb-0">
                         @csrf
