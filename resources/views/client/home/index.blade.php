@@ -207,17 +207,19 @@
                                         </a>
 
                                         @if ($movie->trailer_url)
-                                            <a
+                                            <button
+                                                type="button"
                                                 class="home-movie-play"
-                                                href="{{ $movie->trailer_url }}"
-                                                target="_blank"
-                                                rel="noopener noreferrer"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#trailerModal"
+                                                data-trailer-src="{{ $movie->hasLocalTrailer() ? route('movies.trailer', basename($movie->trailer_url)) : $movie->trailer_url }}"
+                                                data-trailer-kind="{{ $movie->hasLocalTrailer() ? 'video' : 'embed' }}"
                                             >
                                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                                     <path d="M8 5v14l11-7z" fill="currentColor"></path>
                                                 </svg>
                                                 <span class="visually-hidden">Phát trailer {{ $movie->title }}</span>
-                                            </a>
+                                            </button>
                                         @else
                                             <a class="home-movie-play" href="{{ route('movies.show', $movie) }}">
                                                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -260,4 +262,5 @@
             @endforeach
         </section>
     </div>
+    @include('components.trailer-modal')
 @endsection

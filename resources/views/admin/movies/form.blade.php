@@ -126,12 +126,23 @@
 
             {{-- Trailer --}}
             <div class="mb-3">
-                <label class="form-label fw-bold">Link Trailer</label>
+                <label class="form-label fw-bold" for="trailer_url">Trailer</label>
                 <input
-                    type="url"
+                    id="trailer_url"
+                    type="text"
                     name="trailer_url"
                     class="form-control"
+                    list="trailer-videos"
                     value="{{ old('trailer_url', $movie->trailer_url) }}">
+                <datalist id="trailer-videos">
+                    @foreach($trailerVideos as $trailerVideo)
+                        <option value="{{ $trailerVideo }}">
+                    @endforeach
+                </datalist>
+                <div class="form-text">Chọn video trong thư mục public/videos hoặc nhập URL http(s).</div>
+                @error('trailer_url')
+                    <div class="text-danger">{{ $message }}</div>
+                @enderror
             </div>
 
             {{-- Trạng thái --}}

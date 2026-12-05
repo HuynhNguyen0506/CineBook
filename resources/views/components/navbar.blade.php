@@ -1,4 +1,11 @@
 <nav class="navbar cb-nav sticky-top">
+    @php
+        $headerCinemas = \App\Models\Cinema::query()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name']);
+    @endphp
+
     <div class="container cb-nav-inner">
         <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ route('home') }}">
             <img class="cb-nav-logo" src="{{ asset('images/cinebook-icon.svg') }}" alt="" width="34" height="34">
@@ -6,12 +13,43 @@
         </a>
 
         <div class="cb-nav-links cb-nav-left" aria-label="Điều hướng chính">
-            <a class="nav-link cb-nav-button {{ request()->routeIs('home') ? 'active' : '' }}"
-                href="{{ route('home') }}">Trang chủ</a>
+            <div class="dropdown">
+                <button
+                    class="nav-link cb-nav-button dropdown-toggle {{ request()->routeIs('cinemas.*', 'showtimes.*') ? 'active' : '' }}"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                >
+                    Rạp chiếu
+                </button>
+                <ul class="dropdown-menu cb-cinema-menu">
+                    <li>
+                        <a class="dropdown-item" href="{{ route('cinemas.index') }}">Danh sách rạp</a>
+                    </li>
+                    @if($headerCinemas->isNotEmpty())
+                        <li><hr class="dropdown-divider"></li>
+                        @foreach($headerCinemas as $headerCinema)
+                            <li>
+                                <a
+                                    class="dropdown-item {{ request()->routeIs('showtimes.*') && (string) request('cinema_id') === (string) $headerCinema->id ? 'active' : '' }}"
+                                    href="{{ route('showtimes.index', ['cinema_id' => $headerCinema->id]) }}"
+                                    @if(request()->routeIs('showtimes.*') && (string) request('cinema_id') === (string) $headerCinema->id) aria-current="page" @endif
+                                >
+                                    {{ $headerCinema->name }}
+                                </a>
+                            </li>
+                        @endforeach
+                    @else
+                        <li><span class="dropdown-item-text text-secondary">Chưa có rạp hoạt động</span></li>
+                    @endif
+                </ul>
+            </div>
             <a class="nav-link cb-nav-button {{ request()->routeIs('movies.*') ? 'active' : '' }}"
-                href="{{ route('movies.index') }}">Phim</a>
+                href="{{ route('movies.index') }}">Phim chiếu</a>
             <a class="nav-link cb-nav-button {{ request()->routeIs('reviews.*') ? 'active' : '' }}"
-                href="{{ route('reviews.index') }}">Đánh giá</a>
+                href="{{ route('reviews.index') }}">Review</a>
+            <a class="nav-link cb-nav-button {{ request()->routeIs('actors.*') ? 'active' : '' }}"
+                href="{{ route('actors.index') }}">Diễn viên</a>
         </div>
 
         <div class="cb-nav-actions">

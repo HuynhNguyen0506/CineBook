@@ -83,6 +83,13 @@ class Movie extends Model
         return in_array($this->status, self::CURRENT_STATUSES, true);
     }
 
+    public function hasLocalTrailer(): bool
+    {
+        return is_string($this->trailer_url)
+            && preg_match('/\Avideos\/[^\/\\\\]+\.(?:mp4|webm|ogg)\z/i', $this->trailer_url) === 1
+            && is_file(public_path($this->trailer_url));
+    }
+
     public function setPosterAttribute(?string $poster): void
     {
         $this->attributes['poster_path'] = $poster;

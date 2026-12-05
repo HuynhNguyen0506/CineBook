@@ -6,7 +6,7 @@
 <div class="site-container">
     <br>
 
-    @php($filtersWithoutGenre = request()->only(['q', 'language', 'date', 'city']))
+    @php($filtersWithoutGenre = request()->only(['q', 'language', 'date', 'weekday', 'city']))
     <div class="movies-layout movie-filter-open" data-movies-layout>
         <aside class="movie-filter-column" aria-label="Bộ lọc phim">
             <section class="movie-filter-disclosure">
@@ -41,14 +41,29 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <label for="date" class="form-label small fw-semibold">Ngày chiếu</label>
-                            <input
-                                id="date"
-                                type="date"
-                                name="date"
-                                value="{{ request('date') }}"
-                                class="form-control"
-                            >
+                            <span class="form-label small fw-semibold d-block mb-2">Thứ trong tuần</span>
+                            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Lọc phim theo thứ" data-movie-weekday-filter>
+                                <button
+                                    type="submit"
+                                    name="weekday"
+                                    value=""
+                                    class="btn btn-sm {{ request()->filled('weekday') ? 'btn-outline-primary' : 'btn-primary' }}"
+                                    aria-pressed="{{ request()->filled('weekday') ? 'false' : 'true' }}"
+                                >
+                                    Tất cả
+                                </button>
+                                @foreach($weekdays as $weekday => $label)
+                                    <button
+                                        type="submit"
+                                        name="weekday"
+                                        value="{{ $weekday }}"
+                                        class="btn btn-sm {{ (string) request('weekday') === (string) $weekday ? 'btn-primary' : 'btn-outline-primary' }}"
+                                        aria-pressed="{{ (string) request('weekday') === (string) $weekday ? 'true' : 'false' }}"
+                                    >
+                                        {{ $label }}
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                         <div class="mb-3">
                             <label for="city" class="form-label small fw-semibold">Thành phố</label>
@@ -62,7 +77,7 @@
                             </select>
                         </div>
                         <button type="submit" class="btn btn-primary w-100">Áp dụng bộ lọc</button>
-                        @if(request()->hasAny(['q', 'genre', 'language', 'date', 'city']))
+                        @if(request()->hasAny(['q', 'genre', 'language', 'date', 'weekday', 'city']))
                             <a class="btn btn-link w-100 mt-1" href="{{ route('movies.index') }}">Xóa bộ lọc</a>
                         @endif
                     </form>

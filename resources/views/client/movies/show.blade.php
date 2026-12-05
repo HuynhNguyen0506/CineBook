@@ -44,14 +44,16 @@
                     <p class="text-secondary lh-lg">{{ $movie->description }}</p>
                 @endif
                 @if($movie->trailer_url)
-                    <a
+                    <button
+                        type="button"
                         class="btn btn-outline-primary"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href="{{ $movie->trailer_url }}"
+                        data-bs-toggle="modal"
+                        data-bs-target="#trailerModal"
+                        data-trailer-src="{{ $movie->hasLocalTrailer() ? route('movies.trailer', basename($movie->trailer_url)) : $movie->trailer_url }}"
+                        data-trailer-kind="{{ $movie->hasLocalTrailer() ? 'video' : 'embed' }}"
                     >
                         ▶ Xem trailer
-                    </a>
+                    </button>
                 @endif
             </div>
         </div>
@@ -182,6 +184,8 @@
         @endauth
     </section>
 </div>
+
+@include('components.trailer-modal')
 
 @auth
 <div

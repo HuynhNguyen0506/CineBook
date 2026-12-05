@@ -14,5 +14,18 @@
                 <div class="text-secondary mt-1">&copy; {{ date('Y') }} CineBook</div>
             </div>
         </div>
+        <div class="footer-contact row gy-2 mt-3 pt-3 small">
+            <div class="col-md-4">
+                <strong>Hotline đặt lịch: 1900 1894</strong>
+            </div>
+            <div class="col-md-4">
+                <strong>Email:</strong>
+                <a class="text-secondary ms-1" href="mailto:hotro@cinebook.vn">hotro@cinebook.vn</a>
+            </div>
+            <div class="col-md-4">
+                <strong>Địa chỉ:</strong>
+                <span class="text-secondary ms-1">1 Lê Lợi, Quận 1, TP.HCM</span>
+            </div>
+        </div>
     </div>
 </footer>
