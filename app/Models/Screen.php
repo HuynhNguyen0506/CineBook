@@ -6,7 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Screen extends Model
 {
-    protected $fillable = ['cinema_id', 'name', 'screen_type', 'status'];
+    protected $fillable = [
+        'cinema_id',
+        'name',
+        'regular_seat_price',
+        'vip_seat_price',
+        'screen_type',
+        'status',
+    ];
 
     public function getCapacityAttribute(): int
     {

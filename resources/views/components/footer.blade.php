@@ -3,7 +3,8 @@
         <div class="row gy-3 align-items-center">
             <div class="col-md-5">
                 <a class="navbar-brand fw-bold d-inline-flex align-items-center gap-2" href="{{ route('home') }}">
-                    <span class="brand-mark">C</span><span>Cine<span class="brand-accent">Book</span></span>
+                    <img class="cb-nav-logo" src="{{ asset('images/cinebook-icon.svg') }}" alt="" width="29" height="29">
+                    <span>Cine<span class="brand-accent">Book</span></span>
                 </a>
                 <p class="small text-secondary mb-0 mt-2">Tìm phim hay, chọn chỗ đẹp, tận hưởng trọn vẹn.</p>
             </div>

@@ -10,6 +10,13 @@ Route::middleware(['user'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'profile']) -> name('profile');
     Route::put('/profile', [ProfileController::class, 'update'])->name('edit.profile');
+    Route::post('/profile/avatar', [ProfileController::class, 'updateAvatar'])->name('profile.avatar');
+    Route::post('/email/verification-notification', [ProfileController::class, 'sendVerification'])
+        ->middleware('throttle:6,1')
+        ->name('verification.send');
+    Route::get('/email/verify/{id}/{hash}', [ProfileController::class, 'verifyEmail'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
 
     Route::get('/showtimes/{showtime}/seats', [BookingController::class, 'seats'])
         ->name('booking.seats');
@@ -25,6 +32,9 @@ Route::middleware(['user'])->group(function () {
 
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
         ->name('booking.cancel');
+    
+    Route::get('/payment/vnpay/return', [BookingController::class, 'vnpayReturn'])
+        ->name('vnpay.return');
 
     Route::get('/bookings/{booking}/ticket', [BookingController::class, 'ticket'])
         ->name('booking.ticket');
@@ -36,4 +46,6 @@ Route::middleware(['user'])->group(function () {
         ->name('reviews.store');
 
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markRead'])
+        ->name('notifications.read');
 });

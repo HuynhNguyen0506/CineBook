@@ -2,13 +2,79 @@
 
 namespace App\Services;
 
+use App\Models\Pricing;
+use App\Models\Showtime;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+
+// BR-03: giá vé = giá ghế của phòng (thường / VIP), rồi áp lần lượt các quy tắc giá đang bật (ưu tiên cao trước)
 class PricingService
 {
-    /**
-     * Create a new class instance.
-     */
-    public function __construct()
+    private ?Collection $rules = null;
+
+    public function price(Showtime $showtime, bool $isVip): float
     {
-        //
+        $screen = $showtime->screen;
+        $price = (float) ($isVip ? ($screen->vip_seat_price ?? 120000) : ($screen->regular_seat_price ?? 90000));
+
+        foreach ($this->rules() as $rule) {
+            if (!$this->matches($rule, $showtime->start_at, $isVip)) {
+                continue;
+            }
+
+            $price = $rule->adjustment_type === 'percentage'
+                ? $price * (1 + (float) $rule->adjustment_value / 100)
+                : $price + (float) $rule->adjustment_value;
+        }
+
+        return round($price);
+    }
+
+    private function rules(): Collection
+    {
+        // nạp một lần cho cả request: sơ đồ ghế gọi price() cho từng ghế
+        return $this->rules ??= Pricing::where('is_active', true)
+            ->orderByDesc('priority')
+            ->orderBy('id')
+            ->get();
+    }
+
+    private function matches(Pricing $rule, Carbon $start, bool $isVip): bool
+    {
+        $date = $start->toDateString();
+        $time = $start->format('H:i:s');
+
+        if ($rule->valid_from && $rule->valid_from->toDateString() > $date) {
+            return false;
+        }
+        if ($rule->valid_until && $rule->valid_until->toDateString() < $date) {
+            return false;
+        }
+        if ($rule->seat_type === 'vip' && !$isVip) {
+            return false;
+        }
+        if ($rule->seat_type === 'standard' && $isVip) {
+            return false;
+        }
+        if ($rule->seat_type === 'couple') {
+            return false; // chưa có ghế đôi trong sơ đồ
+        }
+        if ($rule->day_type === 'weekend' && !$start->isWeekend()) {
+            return false;
+        }
+        if ($rule->day_type === 'weekday' && $start->isWeekend()) {
+            return false;
+        }
+        if ($rule->start_time && $rule->end_time) {
+            $from = $rule->start_time;
+            $to = $rule->end_time;
+            // khung giờ qua nửa đêm, ví dụ 22:00 → 02:00
+            $inWindow = $from <= $to ? ($time >= $from && $time < $to) : ($time >= $from || $time < $to);
+            if (!$inWindow) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

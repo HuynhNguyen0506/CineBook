@@ -39,6 +39,12 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->login) -> orWhere('phone', $request->login) -> first();
         if ($user && Hash::check($request->password, $user->password)) {
+            if ($user->role !== 'user') {
+                return redirect()->route('login')
+                    ->with('error', 'Tài khoản quản trị vui lòng đăng nhập tại trang quản trị.')
+                    ->withInput($request->only('login'));
+            }
+
             Auth::login($user);
             $request->session()->regenerate();
             session([

@@ -1,4 +1,46 @@
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.cb-nav-search').forEach((search) => {
+        const toggle = search.querySelector('[data-search-toggle]');
+        const input = search.querySelector('input[name="q"]');
+        if (!toggle || !input) return;
+
+        const closeSearch = () => {
+            search.classList.remove('open');
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+
+        toggle.addEventListener('click', () => {
+            const shouldOpen = !search.classList.contains('open');
+            search.classList.toggle('open', shouldOpen);
+            toggle.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+            if (shouldOpen) input.focus();
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!search.contains(event.target)) closeSearch();
+        });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeSearch();
+        });
+    });
+
+    document.querySelectorAll('.cb-nav-search-form').forEach((form) => {
+        const input = form.querySelector('input[name="q"]');
+        if (!input) return;
+
+        input.addEventListener('input', () => input.setCustomValidity(''));
+        form.addEventListener('submit', (event) => {
+            if (!input.value.trim()) {
+                event.preventDefault();
+                input.setCustomValidity('Vui lòng nhập tên phim cần tìm.');
+                input.reportValidity();
+            } else {
+                input.setCustomValidity('');
+                input.value = input.value.trim();
+            }
+        });
+    });
+
     document.querySelectorAll('img.movie-poster, img.movie-detail-poster, img.hero-slide-poster').forEach((image) => {
         const replaceWithPosterPlaceholder = () => {
             const title = image.alt.replace(/^Poster\s*/, '') || 'CINEBOOK';
@@ -24,58 +66,57 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('[data-showtime-picker]').forEach((picker) => {
-        const cinemaSelect = picker.querySelector('[data-cinema-select]');
-        const showtimeSelect = picker.querySelector('[data-showtime-select]');
-        const bookingLink = picker.querySelector('[data-update-showtime]');
-        if (!cinemaSelect || !showtimeSelect) return;
+        const cinemaButtons = Array.from(picker.querySelectorAll('[data-cinema-button]'));
+        const showtimeButtons = Array.from(picker.querySelectorAll('[data-showtime-button]'));
+        const seatButton = picker.querySelector('[data-booking-seat-button]');
+
+        if (!cinemaButtons.length || !showtimeButtons.length) return;
+
+        let selectedCinemaId = cinemaButtons[0].dataset.cinemaId;
 
         const updateShowtimes = () => {
-            const options = Array.from(showtimeSelect.options);
             let firstAvailable = null;
-
-            options.forEach((option) => {
-                const available = option.dataset.cinemaId === cinemaSelect.value;
-                option.hidden = !available;
-                option.disabled = !available;
-                if (available && !firstAvailable) firstAvailable = option;
+            showtimeButtons.forEach((button) => {
+                const available = button.dataset.cinemaId === selectedCinemaId;
+                button.hidden = !available;
+                button.classList.toggle('active', false);
+                if (available && !firstAvailable) firstAvailable = button;
             });
 
-            const selected = options.find((option) => (
-                !option.disabled && option.value === showtimeSelect.value
-            )) || firstAvailable;
-
-            if (!selected) {
-                if (bookingLink) {
-                    bookingLink.removeAttribute('href');
-                    bookingLink.setAttribute('aria-disabled', 'true');
+            if (firstAvailable) {
+                firstAvailable.classList.add('active');
+                if (seatButton) {
+                    seatButton.dataset.seatUrl = firstAvailable.dataset.showtimeUrl;
+                    seatButton.disabled = false;
                 }
-                return;
-            }
-
-            showtimeSelect.value = selected.value;
-            if (bookingLink) {
-                bookingLink.href = selected.value;
-                bookingLink.removeAttribute('aria-disabled');
+            } else if (seatButton) {
+                seatButton.dataset.seatUrl = '';
+                seatButton.disabled = true;
             }
         };
 
-        cinemaSelect.addEventListener('change', updateShowtimes);
-        showtimeSelect.addEventListener('change', updateShowtimes);
+        cinemaButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                cinemaButtons.forEach((item) => item.classList.remove('active'));
+                button.classList.add('active');
+                selectedCinemaId = button.dataset.cinemaId;
+                updateShowtimes();
+            });
+        });
+
+        showtimeButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                if (button.hidden) return;
+                showtimeButtons.forEach((item) => item.classList.remove('active'));
+                button.classList.add('active');
+                if (seatButton) {
+                    seatButton.dataset.seatUrl = button.dataset.showtimeUrl;
+                    seatButton.disabled = false;
+                }
+            });
+        });
+
         updateShowtimes();
-    });
-
-    document.querySelectorAll('[data-movie-filter]').forEach((filter) => {
-        const layout = filter.closest('[data-movies-layout]');
-        const actionLabel = filter.querySelector('.movie-filter-action-label');
-        if (!layout || !actionLabel) return;
-
-        const updateFilterLayout = () => {
-            layout.classList.toggle('movie-filter-open', filter.open);
-            actionLabel.textContent = filter.open ? 'Thu gọn' : 'Mở bộ lọc';
-        };
-
-        filter.addEventListener('toggle', updateFilterLayout);
-        updateFilterLayout();
     });
 
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {
@@ -90,36 +131,148 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    const seatInputs = Array.from(document.querySelectorAll('.seat input:not(:disabled)'));
-    const selectedOutput = document.getElementById('selected-seats');
-    const totalOutput = document.getElementById('seat-total');
-    const formatPrice = new Intl.NumberFormat('vi-VN');
+    const avatarModal = document.getElementById('avatarUploadModal');
+    const avatarInput = avatarModal?.querySelector('[data-avatar-input]');
+    const avatarPreview = avatarModal?.querySelector('[data-avatar-preview]');
+    const avatarPlaceholder = avatarModal?.querySelector('[data-avatar-placeholder]');
+    const avatarFilename = avatarModal?.querySelector('[data-avatar-filename]');
+    const avatarSubmit = avatarModal?.querySelector('[data-avatar-submit]');
+    if (avatarInput && avatarPreview && avatarPlaceholder && avatarFilename && avatarSubmit) {
+        let previewUrl = null;
+        const allowedAvatarTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+        const allowedAvatarExtensions = new Set(['jpg', 'jpeg', 'png', 'webp']);
 
-    function updateSeatSummary() {
-        const selected = seatInputs.filter((input) => input.checked);
-        const labels = selected.map((input) => {
-            const seat = input.closest('.seat');
-            const row = seat.parentElement.querySelector('.row-label').textContent.trim();
-            return row + seat.querySelector('span').textContent.trim();
+        avatarInput.addEventListener('change', () => {
+            let file = avatarInput.files && avatarInput.files[0];
+            const extension = file?.name.split('.').pop()?.toLowerCase();
+            if (file && (!allowedAvatarTypes.has(file.type) || !allowedAvatarExtensions.has(extension))) {
+                avatarInput.value = '';
+                file = null;
+                avatarFilename.textContent = 'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.';
+            }
+
+            avatarSubmit.disabled = !file;
+            if (!file) {
+                if (!avatarFilename.textContent.startsWith('Chỉ chấp nhận')) {
+                    avatarFilename.textContent = 'Chưa chọn tệp';
+                }
+                return;
+            }
+
+            avatarFilename.textContent = file.name;
+            if (previewUrl) URL.revokeObjectURL(previewUrl);
+            previewUrl = URL.createObjectURL(file);
+            avatarPreview.src = previewUrl;
+            avatarPreview.classList.remove('d-none');
+            avatarPlaceholder.classList.add('d-none');
         });
-        const total = selected.reduce((sum, input) => sum + Number(input.dataset.price || 0), 0);
 
-        if (selectedOutput) selectedOutput.textContent = labels.length ? labels.join(', ') : 'Chưa chọn ghế';
-        if (totalOutput) totalOutput.textContent = `${formatPrice.format(total)}đ`;
+        if (avatarModal.dataset.showOnLoad === '1' && window.bootstrap) {
+            window.bootstrap.Modal.getOrCreateInstance(avatarModal).show();
+        }
     }
 
-    seatInputs.forEach((input) => {
-        input.addEventListener('change', () => {
-            const selectedCount = seatInputs.filter((seat) => seat.checked).length;
-            if (selectedCount > 10) {
-                input.checked = false;
-                const message = document.getElementById('seat-message');
-                if (message) {
-                    message.textContent = 'Bạn chỉ có thể chọn tối đa 10 ghế trong một đơn.';
-                    message.hidden = false;
+    const formatPrice = new Intl.NumberFormat('vi-VN');
+
+    function initializeSeatSelection(root = document) {
+        const seatInputs = Array.from(root.querySelectorAll('.seat input:not(:disabled)'));
+        const selectedOutput = root.querySelector('#selected-seats');
+        const totalOutput = root.querySelector('#seat-total');
+        let selectedSeatType = null;
+
+        function seatTypeOf(input) {
+            return input.closest('.seat').classList.contains('vip') ? 'vip' : 'regular';
+        }
+
+        function applySeatTypeLock() {
+            const selected = seatInputs.filter((input) => input.checked);
+            selectedSeatType = selected.length ? seatTypeOf(selected[0]) : null;
+
+            seatInputs.forEach((input) => {
+                if (!selectedSeatType) {
+                    input.disabled = false;
+                    return;
                 }
+                input.disabled = seatTypeOf(input) !== selectedSeatType;
+            });
+        }
+
+        function updateSeatSummary() {
+            const selected = seatInputs.filter((input) => input.checked);
+            const labels = selected.map((input) => {
+                const seat = input.closest('.seat');
+                const row = seat.parentElement.querySelector('.row-label').textContent.trim();
+                return row + seat.querySelector('span').textContent.trim();
+            });
+            const total = selected.reduce((sum, input) => sum + Number(input.dataset.price || 0), 0);
+
+            if (selectedOutput) selectedOutput.textContent = labels.length ? labels.join(', ') : 'Chưa chọn ghế';
+            if (totalOutput) totalOutput.textContent = `${formatPrice.format(total)}đ`;
+        }
+
+        seatInputs.forEach((input) => {
+            input.addEventListener('change', () => {
+                const selectedCount = seatInputs.filter((seat) => seat.checked).length;
+                if (input.checked) {
+                    const requestedSeatType = seatTypeOf(input);
+                    const currentType = selectedSeatType || requestedSeatType;
+                    if (selectedSeatType && requestedSeatType !== currentType) {
+                        input.checked = false;
+                        const message = root.querySelector('#seat-message');
+                        if (message) {
+                            message.textContent = 'Một đơn chỉ được chọn một loại ghế: ghế thường hoặc ghế VIP.';
+                            message.hidden = false;
+                        }
+                    }
+                }
+
+                if (input.checked && selectedCount > 10) {
+                    input.checked = false;
+                    const message = root.querySelector('#seat-message');
+                    if (message) {
+                        message.textContent = 'Bạn chỉ có thể chọn tối đa 10 ghế trong một đơn.';
+                        message.hidden = false;
+                    }
+                }
+                applySeatTypeLock();
+            });
+        });
+
+        updateSeatSummary();
+    }
+
+    initializeSeatSelection();
+
+    const seatModalElement = document.getElementById('seatSelectionModal');
+    const seatModalBody = document.querySelector('[data-seat-modal-body]');
+    document.querySelectorAll('[data-booking-seat-button]').forEach((button) => {
+        button.addEventListener('click', async () => {
+            const seatUrl = button.dataset.seatUrl;
+            if (!seatUrl || !seatModalElement || !seatModalBody) return;
+
+            const modal = window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(seatModalElement) : null;
+            if (!modal) return;
+
+            seatModalBody.innerHTML = '<div class="text-center text-secondary py-5">Đang tải sơ đồ ghế...</div>';
+            modal.show();
+
+            try {
+                const response = await fetch(seatUrl, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    credentials: 'same-origin'
+                });
+                if (!response.ok) throw new Error('Không thể tải sơ đồ ghế');
+
+                const html = await response.text();
+                const documentFragment = new DOMParser().parseFromString(html, 'text/html');
+                const form = documentFragment.querySelector('form[action*="/book"]');
+                if (!form) throw new Error('Không tìm thấy sơ đồ ghế');
+
+                seatModalBody.replaceChildren(form);
+                initializeSeatSelection(seatModalBody);
+            } catch (error) {
+                seatModalBody.innerHTML = '<div class="alert alert-danger mb-0">Không thể tải sơ đồ ghế. Vui lòng thử lại.</div>';
             }
-            updateSeatSummary();
         });
     });
 
@@ -166,6 +319,4 @@ document.addEventListener('DOMContentLoaded', () => {
             'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'
         );
     });
-
-    updateSeatSummary();
 });

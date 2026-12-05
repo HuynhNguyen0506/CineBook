@@ -12,22 +12,54 @@ class SeatAdminController extends Controller
 {
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'screen_id' => 'nullable|integer|exists:screens,id',
+            'seat_type' => 'nullable|string|max:30',
+        ]);
+
+        $seatTypes = Seat::query()
+            ->whereNotNull('seat_type')
+            ->distinct()
+            ->orderBy('seat_type')
+            ->pluck('seat_type');
         $query = Seat::with('screen.cinema')->orderBy('screen_id')
             ->orderBy('row_label')->orderBy('seat_number');
 
-        if ($request->filled('screen_id')) {
-            $query->where('screen_id', $request->screen_id);
+        if (!empty($filters['q'])) {
+            $keyword = $filters['q'];
+            $query->where(function ($builder) use ($keyword) {
+                $builder->where('row_label', 'like', "%{$keyword}%")
+                    ->orWhereHas('screen', function ($screenQuery) use ($keyword) {
+                        $screenQuery->where('name', 'like', "%{$keyword}%")
+                            ->orWhereHas('cinema', function ($cinemaQuery) use ($keyword) {
+                                $cinemaQuery->where('name', 'like', "%{$keyword}%");
+                            });
+                    });
+
+                if (ctype_digit($keyword)) {
+                    $builder->orWhere('seat_number', (int) $keyword);
+                }
+            });
+        }
+
+        if (!empty($filters['screen_id'])) {
+            $query->where('screen_id', $filters['screen_id']);
+        }
+
+        if (!empty($filters['seat_type'])) {
+            $query->where('seat_type', $filters['seat_type']);
         }
 
         $seats = $query->paginate(30)->withQueryString();
         $screens = Screen::with('cinema')->orderBy('cinema_id')->orderBy('name')->get();
 
-        return view('admin.seats.index', compact('seats', 'screens'));
+        return view('admin.seats.index', compact('seats', 'screens', 'seatTypes'));
     }
 
     public function create()
     {
-        $seat = new Seat(['seat_type' => 'Gold']);
+        $seat = new Seat(['seat_type' => 'standard']);
         $screens = Screen::with('cinema')->orderBy('cinema_id')->orderBy('name')->get();
 
         return view('admin.seats.form', compact('seat', 'screens'));
@@ -86,7 +118,7 @@ class SeatAdminController extends Controller
             'screen_id' => 'required|exists:screens,id',
             'row_label' => ['required', 'string', 'max:3', 'regex:/^[A-Za-z]+$/'],
             'seat_number' => 'required|integer|min:1|max:999',
-            'type' => 'required|in:Gold,Platinum,Box',
+            'type' => 'required|in:standard,vip,couple',
         ], [
             'row_label.regex' => 'Ký hiệu hàng ghế chỉ được chứa chữ cái, ví dụ A, B, C.',
         ]);

@@ -14,7 +14,7 @@ class Movie extends Model
         'Hành động',
         'Khoa học viễn tưởng',
         'Hài',
-        'Kinh dị',
+        'Chính kịch',
         'Hoạt hình',
         'Phiêu lưu',
         'Tâm lý',
@@ -56,6 +56,26 @@ class Movie extends Model
     public function getPosterAttribute(): ?string
     {
         return $this->poster_path;
+    }
+
+    public function getAgeRatingLabelAttribute(): ?string
+    {
+        return match (strtoupper(trim((string) $this->age_rating))) {
+            'C18' => '18+',
+            'C16' => '16+',
+            'C13' => '13+',
+            default => null,
+        };
+    }
+
+    public function getAgeRatingToneAttribute(): ?string
+    {
+        return match ($this->age_rating_label) {
+            '18+' => '18',
+            '16+' => '16',
+            '13+' => '13',
+            default => null,
+        };
     }
 
     public function isCurrentlyShowing(): bool

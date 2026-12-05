@@ -18,46 +18,92 @@
     </a>
 </div>
 
-<form method="GET" action="{{ route('admin.bookings.index') }}" class="panel mb-3">
+<form method="GET" action="{{ route('admin.bookings.index') }}" class="panel p-3 mb-3">
     <div class="row g-2">
-
-        <div class="col-md-7">
+        <div class="col-md-6 col-xl-4">
+            <label for="booking-search" class="form-label">Tìm đặt vé</label>
             <input
                 type="text"
                 name="q"
+                id="booking-search"
                 class="form-control"
                 value="{{ request('q') }}"
                 placeholder="Tìm mã vé, tên khách, email hoặc tên phim">
         </div>
 
-        <div class="col-md-3">
-            <select name="status" class="form-select">
+        <div class="col-md-6 col-xl-3">
+            <label for="booking-status" class="form-label">Trạng thái đặt</label>
+            <select id="booking-status" name="status" class="form-select">
                 <option value="">Tất cả trạng thái</option>
-
-                <option value="pending" @selected(request('status') === 'pending')>
-                    Chờ thanh toán
-                </option>
-
-                <option value="paid" @selected(request('status') === 'paid')>
-                    Đã thanh toán
-                </option>
-
-                <option value="cancelled" @selected(request('status') === 'cancelled')>
-                    Đã hủy
-                </option>
+                @php($bookingStatusLabels = [
+                    'pending' => 'Chờ xử lý',
+                    'confirmed' => 'Đã xác nhận',
+                    'cancelled' => 'Đã hủy',
+                    'failed' => 'Thất bại',
+                    'expired' => 'Hết hạn',
+                ])
+                @foreach($bookingStatuses as $status)
+                    <option value="{{ $status }}" @selected(request('status') === $status)>
+                        {{ $bookingStatusLabels[$status] ?? $status }}
+                    </option>
+                @endforeach
             </select>
         </div>
 
-        <div class="col-md-2 d-flex gap-2">
-            <button class="btn btn-primary flex-fill">
-                Tìm
-            </button>
-
-            <a href="{{ route('admin.bookings.index') }}" class="btn btn-outline-secondary">
-                Xóa lọc
-            </a>
+        <div class="col-md-6 col-xl-3">
+            <label for="booking-payment-status" class="form-label">Thanh toán</label>
+            <select id="booking-payment-status" name="payment_status" class="form-select">
+                <option value="">Tất cả thanh toán</option>
+                @php($paymentStatusLabels = [
+                    'unpaid' => 'Chưa thanh toán',
+                    'paid' => 'Đã thanh toán',
+                    'failed' => 'Thanh toán lỗi',
+                    'refunded' => 'Đã hoàn tiền',
+                ])
+                @foreach($paymentStatuses as $status)
+                    <option value="{{ $status }}" @selected(request('payment_status') === $status)>
+                        {{ $paymentStatusLabels[$status] ?? $status }}
+                    </option>
+                @endforeach
+            </select>
         </div>
 
+        <div class="col-md-6 col-xl-2">
+            <label for="booking-cinema" class="form-label">Rạp</label>
+            <select id="booking-cinema" name="cinema_id" class="form-select">
+                <option value="">Tất cả rạp</option>
+                @foreach($cinemas as $cinema)
+                    <option value="{{ $cinema->id }}" @selected(request('cinema_id') == $cinema->id)>
+                        {{ $cinema->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div class="col-md-4">
+            <label for="booking-date-from" class="form-label">Đặt từ ngày</label>
+            <input
+                id="booking-date-from"
+                type="date"
+                name="date_from"
+                value="{{ request('date_from') }}"
+                class="form-control">
+        </div>
+
+        <div class="col-md-4">
+            <label for="booking-date-to" class="form-label">Đến ngày</label>
+            <input
+                id="booking-date-to"
+                type="date"
+                name="date_to"
+                value="{{ request('date_to') }}"
+                class="form-control">
+        </div>
+
+        <div class="col-md-4 d-flex gap-2 align-items-end">
+            <button type="submit" class="btn btn-primary">Lọc</button>
+            <a href="{{ route('admin.bookings.index') }}" class="btn btn-outline-secondary">Xóa lọc</a>
+        </div>
     </div>
 </form>
 
@@ -130,7 +176,7 @@
                     <td>
                         <a
                             href="{{ route('admin.bookings.show', $booking) }}"
-                            class="btn btn-sm btn-outline-primary">
+                            class="btn btn-sm admin-action admin-action-view">
                             Chi tiết
                         </a>
                     </td>

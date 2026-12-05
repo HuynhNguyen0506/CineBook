@@ -11,7 +11,9 @@
             <label for="login" class="form-label">Email hoặc số điện thoại</label>
             <input id="login" name="login" type="text" class="form-control" value="{{ old('login') }}"
                 placeholder="Nhập email hoặc số điện thoại" autocomplete="username" required autofocus>
-            @error('login') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+            @error('login')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
         </div>
 
         <div class="mb-2">
@@ -22,9 +24,18 @@
             <div class="password-field">
                 <input id="password" name="password" type="password" class="form-control"
                     placeholder="Nhập mật khẩu" autocomplete="current-password" required>
-                <button class="password-toggle" type="button" data-password-toggle="password" aria-label="Hiện mật khẩu">Hiện</button>
+                <button
+                    class="password-toggle"
+                    type="button"
+                    data-password-toggle="password"
+                    aria-label="Hiện mật khẩu"
+                >
+                    Hiện
+                </button>
             </div>
-            @error('password') <div class="invalid-feedback d-block">{{ $message }}</div> @enderror
+            @error('password')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
         </div>
 
         <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Đăng nhập</button>

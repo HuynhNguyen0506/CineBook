@@ -9,12 +9,34 @@ use Illuminate\Http\Request;
 
 class ScreenAdminController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $screens = Screen::with('cinema')->withCount('seats', 'showtimes')
-            ->orderBy('cinema_id')->orderBy('name')->paginate(15);
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'cinema_id' => 'nullable|integer|exists:cinemas,id',
+        ]);
 
-        return view('admin.screens.index', compact('screens'));
+        $query = Screen::with('cinema')->withCount('seats', 'showtimes');
+
+        if (!empty($filters['q'])) {
+            $keyword = $filters['q'];
+            $query->where(function ($builder) use ($keyword) {
+                $builder->where('name', 'like', "%{$keyword}%")
+                    ->orWhereHas('cinema', function ($cinemaQuery) use ($keyword) {
+                        $cinemaQuery->where('name', 'like', "%{$keyword}%");
+                    });
+            });
+        }
+
+        if (!empty($filters['cinema_id'])) {
+            $query->where('cinema_id', $filters['cinema_id']);
+        }
+
+        $screens = $query->orderBy('cinema_id')->orderBy('name')
+            ->paginate(15)->withQueryString();
+        $cinemas = Cinema::orderBy('name')->get(['id', 'name']);
+
+        return view('admin.screens.index', compact('screens', 'cinemas'));
     }
 
     public function create()
@@ -30,7 +52,9 @@ class ScreenAdminController extends Controller
         $data = $request->validate([
             'cinema_id' => 'required|exists:cinemas,id',
             'name' => 'required|string|max:100',
+            'regular_seat_price' => 'required|integer|min:1000|max:1000000',
         ]);
+        $data['vip_seat_price'] = (int) $data['regular_seat_price'] + 30000;
 
         Screen::create($data);
 
@@ -49,7 +73,9 @@ class ScreenAdminController extends Controller
         $data = $request->validate([
             'cinema_id' => 'required|exists:cinemas,id',
             'name' => 'required|string|max:100',
+            'regular_seat_price' => 'required|integer|min:1000|max:1000000',
         ]);
+        $data['vip_seat_price'] = (int) $data['regular_seat_price'] + 30000;
 
         $screen->update($data);
 

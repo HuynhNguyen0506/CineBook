@@ -31,7 +31,10 @@
                             <td>{{ $cinema->address }}</td>
                             <td class="text-center">{{ $cinema->screens_count }}</td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('admin.cinemas.edit', $cinema) }}" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a
+                                    href="{{ route('admin.cinemas.edit', $cinema) }}"
+                                    class="btn btn-sm admin-action admin-action-edit"
+                                >Sửa</a>
                                 <form
                                     method="POST"
                                     action="{{ route('admin.cinemas.destroy', $cinema) }}"
@@ -40,13 +43,18 @@
                                 >
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                    <button
+                                        type="submit"
+                                        class="btn btn-sm admin-action admin-action-delete"
+                                    >Xóa</button>
                                 </form>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-secondary py-4">Chưa có rạp chiếu. Hãy thêm rạp đầu tiên.</td>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                Chưa có rạp chiếu. Hãy thêm rạp đầu tiên.
+                            </td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -54,5 +62,7 @@
         </div>
     </div>
 
-    <div class="mt-3">{{ $cinemas->links('pagination::bootstrap-5') }}</div>
+    <div class="mt-3">
+        {{ $cinemas->links('pagination::bootstrap-5') }}
+    </div>
 @endsection

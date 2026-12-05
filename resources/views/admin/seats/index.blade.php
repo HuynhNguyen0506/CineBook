@@ -13,9 +13,14 @@
 
 <div class="panel p-3 mb-3">
     <form method="GET" action="{{ route('admin.seats.index') }}" class="row g-2 align-items-end">
-        <div class="col-md-8">
+        <div class="col-md-4">
+            <label for="seat-search" class="form-label">Tìm ghế, phòng hoặc rạp</label>
+            <input id="seat-search" type="search" name="q" value="{{ request('q') }}"
+                class="form-control" placeholder="Hàng, số ghế, phòng hoặc rạp">
+        </div>
+        <div class="col-md-4">
             <label class="form-label">Lọc theo phòng chiếu</label>
-            <select name="screen_id" class="form-select">
+            <select id="seat-screen" name="screen_id" class="form-select">
                 <option value="">Tất cả phòng</option>
                 @foreach($screens as $screen)
                     <option value="{{ $screen->id }}" @selected(request('screen_id') == $screen->id)>
@@ -24,7 +29,19 @@
                 @endforeach
             </select>
         </div>
-        <div class="col-md-4 d-flex gap-2">
+        <div class="col-md-2">
+            <label for="seat-type" class="form-label">Loại ghế</label>
+            <select id="seat-type" name="seat_type" class="form-select">
+                <option value="">Tất cả loại</option>
+                @php($seatTypeLabels = ['standard' => 'Ghế thường', 'vip' => 'Ghế VIP', 'couple' => 'Ghế đôi'])
+                @foreach($seatTypes as $seatType)
+                    <option value="{{ $seatType }}" @selected(request('seat_type') === $seatType)>
+                        {{ $seatTypeLabels[$seatType] ?? $seatType }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
             <button class="btn btn-outline-primary" type="submit">Lọc</button>
             <a href="{{ route('admin.seats.index') }}" class="btn btn-outline-secondary">Bỏ lọc</a>
         </div>
@@ -52,27 +69,45 @@
                         <td>{{ $seat->row_label }}</td>
                         <td>{{ $seat->seat_number }}</td>
                         <td>
-                            <span class="badge {{ $seat->type === 'Gold' ? 'bg-secondary' : 'bg-warning text-dark' }}">
-                                {{ $seat->type }}
+                            <span
+                                class="badge {{ $seat->type === 'vip' ? 'bg-warning text-dark' : ($seat->type === 'couple' ? 'bg-info text-dark' : 'bg-secondary') }}"
+                            >
+                                {{ $seatTypeLabels[$seat->type] ?? $seat->type }}
                             </span>
                         </td>
                         <td class="text-center text-nowrap">
-                            <a href="{{ route('admin.seats.edit', $seat) }}" class="btn btn-sm btn-warning">Sửa</a>
-                            <form method="POST" action="{{ route('admin.seats.destroy', $seat) }}" class="d-inline"
-                                onsubmit="return confirm('Bạn có chắc muốn xóa ghế này?')">
+                            <a
+                                href="{{ route('admin.seats.edit', $seat) }}"
+                                class="btn btn-sm admin-action admin-action-edit"
+                            >Sửa</a>
+                            <form
+                                method="POST"
+                                action="{{ route('admin.seats.destroy', $seat) }}"
+                                class="d-inline"
+                                onsubmit="return confirm('Bạn có chắc muốn xóa ghế này?')"
+                            >
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm admin-action admin-action-delete"
+                                >Xóa</button>
                             </form>
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="text-center text-secondary py-4">Chưa có ghế nào trong danh sách.</td></tr>
+                    <tr>
+                        <td colspan="6" class="text-center text-secondary py-4">
+                            Chưa có ghế nào trong danh sách.
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-    <div class="mt-3">{{ $seats->links('pagination::bootstrap-5') }}</div>
+    <div class="mt-3">
+        {{ $seats->links('pagination::bootstrap-5') }}
+    </div>
 </div>
 
 <div class="mt-3 d-flex flex-wrap gap-2">
