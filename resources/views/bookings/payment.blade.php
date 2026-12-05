@@ -41,8 +41,6 @@
                         @if(config('services.vnpay.tmn_code'))
                 <button name="method" value="vnpay" class="btn btn-primary btn-lg w-100">Thanh toán qua VNPAY</button>
             @endif
-            <button name="method" value="demo" class="btn btn-outline-primary w-100 mt-2">Thanh toán mô phỏng (thành công)</button>
-            <button name="method" value="demo_fail" class="btn btn-outline-danger w-100 mt-2">Thanh toán mô phỏng (thất bại)</button>
         </form>
         <form method="POST" action="{{ route('booking.cancel', $booking) }}" class="mt-2">
             @csrf
