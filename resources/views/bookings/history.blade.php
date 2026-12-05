@@ -6,6 +6,14 @@
 <div class="site-container py-4">
     <div class="section-eyebrow">Tài khoản CineBook</div>
     <h1 class="h2 fw-bold mb-4">Vé của tôi</h1>
+        <ul class="nav nav-pills mb-3">
+        <li class="nav-item">
+            <a class="nav-link {{ $tab === 'upcoming' ? 'active' : '' }}" href="{{ route('booking.history') }}" @if($tab === 'upcoming') aria-current="page" @endif>Vé sắp chiếu</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {{ $tab === 'past' ? 'active' : '' }}" href="{{ route('booking.history', ['tab' => 'past']) }}" @if($tab === 'past') aria-current="page" @endif>Vé đã xem</a>
+        </li>
+    </ul>
     <div class="content-panel">
         <div class="table-responsive">
             <table class="table align-middle mb-0">

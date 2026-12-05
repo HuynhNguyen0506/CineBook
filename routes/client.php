@@ -32,6 +32,9 @@ Route::middleware(['user'])->group(function () {
 
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])
         ->name('booking.cancel');
+    
+    Route::get('/payment/vnpay/return', [BookingController::class, 'vnpayReturn'])
+        ->name('vnpay.return');
 
     Route::get('/bookings/{booking}/ticket', [BookingController::class, 'ticket'])
         ->name('booking.ticket');
