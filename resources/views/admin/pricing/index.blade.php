@@ -5,7 +5,12 @@
 @section('content')
     <div class="mb-4">
         <h1 class="h3 mb-1">Quy tắc giá vé</h1>
-        <p class="text-secondary mb-0">Quy tắc khớp theo ngày, giờ và hạng ghế sẽ được áp dụng theo thứ tự ưu tiên.</p>
+        <p class="text-secondary mb-0">Quy tắc được áp dụng theo điều kiện ngày, giờ và hạng ghế.</p>
+        <p class="small text-secondary mt-2 mb-0">
+            BR-03: giá cuối = giá cơ bản suất chiếu × hệ số ngày/giờ + phụ thu hạng ghế.
+            Quy tắc phần trăm tạo hệ số; phụ thu ghế VIP lấy từ chênh lệch giá ghế VIP và ghế thường của phòng.
+            Các điều chỉnh số tiền được cộng sau khi tính hệ số.
+        </p>
     </div>
 
     <form method="POST"

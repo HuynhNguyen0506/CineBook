@@ -6,7 +6,7 @@
 <div class="site-container py-4">
     <div class="section-eyebrow">Tài khoản CineBook</div>
     <h1 class="h2 fw-bold mb-4">Vé của tôi</h1>
-        <ul class="nav nav-pills mb-3">
+    <ul class="nav nav-pills booking-history-tabs mb-4" aria-label="Bộ lọc vé">
         <li class="nav-item">
             <a class="nav-link {{ $tab === 'upcoming' ? 'active' : '' }}" href="{{ route('booking.history') }}" @if($tab === 'upcoming') aria-current="page" @endif>Vé sắp chiếu</a>
         </li>

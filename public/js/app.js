@@ -41,6 +41,65 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const trailerModal = document.querySelector('[data-trailer-modal]');
+    if (trailerModal) {
+        const trailerVideo = trailerModal.querySelector('[data-trailer-video]');
+        const trailerIframe = trailerModal.querySelector('[data-trailer-iframe]');
+
+        trailerModal.addEventListener('show.bs.modal', (event) => {
+            const trigger = event.relatedTarget;
+            const source = trigger?.dataset.trailerSrc;
+            if (!source) return;
+
+            if (trigger.dataset.trailerKind === 'video' && trailerVideo) {
+                trailerVideo.src = source;
+                trailerVideo.classList.remove('d-none');
+                trailerIframe?.classList.add('d-none');
+                trailerIframe?.removeAttribute('src');
+                return;
+            }
+
+            if (trailerIframe) {
+                trailerIframe.src = getTrailerEmbedUrl(source);
+                trailerIframe.classList.remove('d-none');
+                trailerVideo?.classList.add('d-none');
+                if (trailerVideo) {
+                    trailerVideo.pause();
+                    trailerVideo.removeAttribute('src');
+                    trailerVideo.load();
+                }
+            }
+        });
+
+        trailerModal.addEventListener('hidden.bs.modal', () => {
+            if (trailerVideo) {
+                trailerVideo.pause();
+                trailerVideo.removeAttribute('src');
+                trailerVideo.load();
+            }
+            trailerIframe?.removeAttribute('src');
+        });
+    }
+
+    function getTrailerEmbedUrl(source) {
+        try {
+            const url = new URL(source);
+            const hostname = url.hostname.replace(/^www\./, '');
+
+            if (hostname === 'youtu.be') {
+                return `https://www.youtube.com/embed/${url.pathname.slice(1)}`;
+            }
+
+            if (hostname === 'youtube.com' && url.pathname === '/watch' && url.searchParams.has('v')) {
+                return `https://www.youtube.com/embed/${url.searchParams.get('v')}`;
+            }
+        } catch {
+            return source;
+        }
+
+        return source;
+    }
+
     document.querySelectorAll('img.movie-poster, img.movie-detail-poster, img.hero-slide-poster').forEach((image) => {
         const replaceWithPosterPlaceholder = () => {
             const title = image.alt.replace(/^Poster\s*/, '') || 'CINEBOOK';

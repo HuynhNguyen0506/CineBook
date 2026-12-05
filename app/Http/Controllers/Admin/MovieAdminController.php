@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Movie;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
 class MovieAdminController extends Controller
@@ -20,8 +21,9 @@ class MovieAdminController extends Controller
     {
         $movie = new Movie();
         $availableGenres = Movie::AVAILABLE_GENRES;
+        $trailerVideos = $this->trailerVideos();
 
-        return view('admin.movies.form', compact('movie', 'availableGenres'));
+        return view('admin.movies.form', compact('movie', 'availableGenres', 'trailerVideos'));
     }
 
     public function store(Request $request)
@@ -39,8 +41,9 @@ class MovieAdminController extends Controller
     public function edit(Movie $movie)
     {
         $availableGenres = Movie::AVAILABLE_GENRES;
+        $trailerVideos = $this->trailerVideos();
 
-        return view('admin.movies.form', compact('movie', 'availableGenres'));
+        return view('admin.movies.form', compact('movie', 'availableGenres', 'trailerVideos'));
     }
 
     public function update(Request $request, Movie $movie)
@@ -74,7 +77,27 @@ class MovieAdminController extends Controller
             'duration_minutes' => 'required|integer|min:1|max:600',
             'release_date' => 'nullable|date',
             'poster_path' => 'nullable|string|max:1000',
-            'trailer_url' => 'nullable|url|max:1000',
+            'trailer_url' => [
+                'nullable',
+                'string',
+                'max:1000',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (!is_string($value)) {
+                        $fail('Trailer phải là URL http(s) hợp lệ hoặc video có trong thư mục public/videos.');
+                        return;
+                    }
+
+                    $scheme = parse_url($value, PHP_URL_SCHEME);
+                    $isWebUrl = filter_var($value, FILTER_VALIDATE_URL)
+                        && in_array(strtolower((string) $scheme), ['http', 'https'], true);
+
+                    if ($isWebUrl || in_array($value, $this->trailerVideos(), true)) {
+                        return;
+                    }
+
+                    $fail('Trailer phải là URL http(s) hợp lệ hoặc video có trong thư mục public/videos.');
+                },
+            ],
             'age_rating' => 'nullable|string|max:20',
             'status' => 'required|in:showing,coming_soon,ended',
         ]);
@@ -86,5 +109,20 @@ class MovieAdminController extends Controller
             ->all();
 
         return $data;
+    }
+
+    private function trailerVideos(): array
+    {
+        $directory = public_path('videos');
+        if (!File::isDirectory($directory)) {
+            return [];
+        }
+
+        return collect(File::files($directory))
+            ->filter(fn ($file) => in_array(strtolower($file->getExtension()), ['mp4', 'webm', 'ogg'], true))
+            ->map(fn ($file) => 'videos/' . $file->getFilename())
+            ->sort()
+            ->values()
+            ->all();
     }
 }
