@@ -1,3 +1,38 @@
+.movies-layout {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:22px;
+}
+.movie-filter-column,.movie-results-column { min-width:0; }
+.movie-filter-open { grid-template-columns:minmax(230px,280px) minmax(0,1fr); }
+.movie-filter-open .movie-filter-column { grid-column:1; grid-row:1; }
+.movie-filter-open .movie-results-column { grid-column:2; grid-row:1; }
+.movie-filter-disclosure {
+    overflow:hidden;
+    border:1px solid #403943;
+    border-radius:16px;
+    background:#1b191f;
+}
+.movie-filter-header {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    min-height:76px;
+    padding:14px 18px;
+    border-bottom:1px solid #403943;
+    color:#f7f3f5;
+}
+.movie-filter-header strong { font-size:1rem; }
+.movie-filter-panel {
+    position:static;
+    margin:0;
+    padding:18px;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+}
+
 /* Trang diễn viên kiểu lưới ảnh dọc */
 .actor-hero h1 { color:#ff4f9a; font-weight:800; font-size:clamp(1.6rem,3vw,2.2rem); margin-bottom:.5rem; }
 .actor-hero p { color:#b9b2bc; max-width:760px; }
