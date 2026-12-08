@@ -15,47 +15,49 @@ class CatalogController extends Controller
     {
         $filters = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
-            'weekday' => ['nullable', 'integer', 'between:1,7'],
             'cinema_id' => ['nullable', 'integer', 'exists:cinemas,id'],
         ]);
 
-        $showtimes = Showtime::query()
-            ->whereIn('status', ['scheduled', 'active'])
-            ->where('start_at', '>', now())
-            ->whereHas('movie', fn ($movies) => $movies->whereIn('status', Movie::VISIBLE_STATUSES))
-            ->whereHas('screen.cinema', function ($cinemas) use ($filters) {
-                $cinemas->where('status', 'active');
+        $cinemas = Cinema::query()
+            ->where('status', 'active')
+            ->orderBy('name')
+            ->get(['id', 'name', 'address', 'city']);
+        $selectedCinema = $cinemas->firstWhere('id', (int) ($filters['cinema_id'] ?? 0)) ?? $cinemas->first();
+        $selectedDate = \Illuminate\Support\Carbon::parse($filters['date'] ?? today()->toDateString())->startOfDay();
+        $dateOptions = collect(range(0, 6))->map(function (int $offset) use ($selectedDate) {
+            $date = today()->addDays($offset);
 
-                if (! empty($filters['cinema_id'])) {
-                    $cinemas->whereKey($filters['cinema_id']);
-                }
-            })
-            ->when(! empty($filters['date']), fn ($query) => $query->whereDate('start_at', $filters['date']))
-            ->when(isset($filters['weekday']), fn ($query) => $query->onWeekday((int) $filters['weekday']))
-            ->with(['movie', 'screen.cinema'])
-            ->orderBy('start_at')
-            ->paginate(15)
+            return [
+                'date' => $date,
+                'label' => $offset === 0 ? 'Hôm nay' : Showtime::WEEKDAYS[$date->isoWeekday()],
+                'is_selected' => $date->isSameDay($selectedDate),
+            ];
+        });
+
+        $filterShowtimes = function ($query) use ($selectedCinema, $selectedDate) {
+            $query->whereIn('status', ['scheduled', 'active'])
+                ->where('start_at', '>', now())
+                ->whereDate('start_at', $selectedDate->toDateString())
+                ->whereHas('screen.cinema', function ($cinemas) use ($selectedCinema) {
+                    $cinemas->where('status', 'active');
+                    if ($selectedCinema) {
+                        $cinemas->whereKey($selectedCinema->id);
+                    }
+                });
+        };
+
+        $movies = Movie::query()
+            ->whereIn('status', Movie::VISIBLE_STATUSES)
+            ->whereHas('showtimes', $filterShowtimes)
+            ->with(['showtimes' => function ($query) use ($filterShowtimes) {
+                $filterShowtimes($query);
+                $query->with('screen.cinema')->orderBy('start_at');
+            }])
+            ->orderBy('title')
+            ->paginate(10)
             ->withQueryString();
 
-        $cinemas = Cinema::query()
-            ->where('status', 'active')
-            ->orderBy('name')
-            ->get(['id', 'name']);
-        $weekdays = Showtime::WEEKDAYS;
-
-        return view('client.catalog.showtimes', compact('showtimes', 'cinemas', 'weekdays'));
-    }
-
-    public function cinemas()
-    {
-        $cinemas = Cinema::query()
-            ->where('status', 'active')
-            ->withCount(['screens as active_screens_count' => fn ($screens) => $screens->where('status', 'active')])
-            ->orderBy('city')
-            ->orderBy('name')
-            ->paginate(12);
-
-        return view('client.catalog.cinemas', compact('cinemas'));
+        return view('client.catalog.showtimes', compact('movies', 'cinemas', 'selectedCinema', 'selectedDate', 'dateOptions'));
     }
 
     public function actors(Request $request)

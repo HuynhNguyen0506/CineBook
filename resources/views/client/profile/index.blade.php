@@ -43,17 +43,20 @@
                 </div>
                 <div class="profile-divider"></div>
                 <div class="profile-email-verification">
-                    @if($user->hasVerifiedEmail())
-                        <span class="badge text-bg-success">Email đã xác minh</span>
+                    @if($user->email_verified_at)
+                        <span class="badge text-bg-success">
+                            Email đã xác minh
+                        </span>
                     @else
-                        <span class="badge text-bg-warning">Email chưa xác minh</span>
-                        <form
-                            action="{{ route('verification.send') }}"
-                            method="POST"
-                            class="mt-2"
-                        >
+                        <span class="badge text-bg-warning">
+                            Email chưa xác minh
+                        </span>
+
+                        <form action="{{ route('otp.send') }}" method="POST" class="mt-2">
                             @csrf
-                            <button type="submit" class="btn btn-outline-primary btn-sm">Gửi lại liên kết xác minh</button>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">
+                                Xác thực email
+                            </button>
                         </form>
                     @endif
                 </div>
@@ -104,7 +107,6 @@
                             @error('email')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
-                            <div class="form-text">Thay đổi email sẽ yêu cầu xác minh lại địa chỉ mới.</div>
                         </div>
 
                         <div class="col-md-7">

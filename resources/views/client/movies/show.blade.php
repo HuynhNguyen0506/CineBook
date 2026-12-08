@@ -59,10 +59,9 @@
         </div>
 
         @if($movie->showtimes->isNotEmpty())
-            @php($firstShowtime = $movie->showtimes->first())
             <div class="movie-booking-layout mt-4" data-showtime-picker>
                 <section id="showtimes" class="movie-showtimes">
-                    <div class="section-eyebrow">Bước 1 · Chọn rạp và suất chiếu</div>
+                    <div class="section-eyebrow">Chọn rạp và khung giờ</div>
                     <div class="showtime-picker">
                         <div class="mb-3">
                             <div class="form-label">Rạp chiếu</div>
@@ -81,41 +80,28 @@
                             </div>
                         </div>
                         <div>
-                            <div class="form-label">Ngày, giờ và phòng chiếu</div>
+                            <div class="form-label">Giờ chiếu · Chọn giờ để xem ghế</div>
                             <div class="showtime-choice-list" role="group" aria-label="Chọn suất chiếu">
                                 @foreach($movie->showtimes as $showtime)
-                                    <button type="button"
-                                        class="showtime-choice-button {{ $loop->first ? 'active' : '' }}"
+                                    <a class="showtime-choice-button {{ $loop->first ? 'active' : '' }}"
                                         data-showtime-button
                                         data-cinema-id="{{ $showtime->screen->cinema->id }}"
-                                        data-showtime-url="{{ route('booking.seats', $showtime) }}">
-                                        <strong>{{ $showtime->start_at->format('d/m · H:i') }}</strong>
-                                        <small>{{ $showtime->screen->name }}</small>
-                                    </button>
+                                        href="{{ route('booking.seats', $showtime) }}"
+                                        aria-label="Chọn suất chiếu {{ $showtime->start_at->format('d/m/Y H:i') }} đến {{ $showtime->end_at->format('H:i') }}">
+                                        <strong>{{ $showtime->start_at->format('H:i') }} ~ {{ $showtime->end_at->format('H:i') }}</strong>
+                                        <small>{{ $showtime->start_at->format('d/m/Y') }}</small>
+                                        <span class="visually-hidden">Chọn suất chiếu và xem sơ đồ ghế</span>
+                                    </a>
                                 @endforeach
                             </div>
                         </div>
-                        <div class="showtime-picker-action movie-booking-action">
-                            <p class="small text-secondary mb-0">Chọn rạp và suất chiếu trước, sau đó tiếp tục chọn chỗ ngồi.</p>
-                            @auth
-                                <button
-                                    type="button"
-                                    class="btn btn-primary px-4"
-                                    data-booking-seat-button
-                                    data-seat-url="{{ route('booking.seats', $firstShowtime) }}"
-                                >
-                                    Chọn ghế <span aria-hidden="true">→</span>
-                                </button>
-                            @else
-                                <a class="btn btn-primary px-4" data-booking-link href="{{ route('login') }}">Đăng nhập để đặt vé <span aria-hidden="true">→</span></a>
-                            @endauth
-                        </div>
+                        <p class="small text-secondary mt-3 mb-0">Chọn khung giờ để vào sơ đồ ghế.</p>
                     </div>
                 </section>
             </div>
         @else
             <div id="showtimes" class="mt-4">
-                <div class="section-eyebrow">Bước 1 · Chọn rạp và suất chiếu</div>
+                <div class="section-eyebrow">Khung giờ chiếu</div>
                 <h2 class="h4 fw-bold">Bạn muốn xem phim ở đâu?</h2>
                 <div class="content-panel text-secondary mt-3">Chưa có suất chiếu sắp tới cho phim này.</div>
             </div>
@@ -187,28 +173,4 @@
 
 @include('components.trailer-modal')
 
-@auth
-<div
-    class="modal fade seat-selection-modal"
-    id="seatSelectionModal"
-    tabindex="-1"
-    aria-labelledby="seatSelectionModalLabel"
-    aria-hidden="true"
->
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <div>
-                    <div class="section-eyebrow">Chọn ghế</div>
-                    <h2 class="modal-title h4 mb-0" id="seatSelectionModalLabel">{{ $movie->title }}</h2>
-                </div>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
-            </div>
-            <div class="modal-body" data-seat-modal-body>
-                <div class="text-center text-secondary py-5">Đang tải sơ đồ ghế...</div>
-            </div>
-        </div>
-    </div>
-</div>
-@endauth
 @endsection

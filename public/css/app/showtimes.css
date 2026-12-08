@@ -1,0 +1,162 @@
+.showtime-choice-list {
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:10px;
+}
+.showtime-choice-list .showtime-choice-button {
+    width:100%;
+    min-width:0;
+    min-height:72px;
+    justify-content:center;
+    padding:12px;
+    transition:transform .16s ease,border-color .16s ease,background-color .16s ease,box-shadow .16s ease;
+}
+.showtime-choice-button strong { font-size:.95rem; }
+.showtime-choice-button small { color:#b8aeb9; font-size:.8rem; }
+.showtime-choice-button:hover { transform:translateY(-2px); background:#30242c; }
+.showtime-choice-button:focus-visible,.cinema-choice-button:focus-visible {
+    outline:2px solid #ff9baa;
+    outline-offset:2px;
+}
+
+.movie-showtime-card {
+    display:flex;
+    gap:20px;
+    padding:18px;
+    border:1px solid #39323b;
+    border-radius:16px;
+    background:#1b191f;
+    box-shadow:0 8px 22px #0003;
+}
+.movie-showtime-poster-link { flex:0 0 150px; }
+.movie-showtime-poster {
+    display:block;
+    width:150px;
+    height:216px;
+    border-radius:10px;
+    object-fit:cover;
+}
+.movie-showtime-poster.poster-placeholder { display:grid; place-items:center; padding:12px; text-align:center; }
+.movie-showtime-content { flex:1; min-width:0; }
+.movie-showtime-title { color:#f7f3f5; font-size:1.2rem; font-weight:750; text-decoration:none; }
+.movie-showtime-title:hover { color:#ff9baa; }
+.movie-showtime-slots { display:flex; flex-wrap:wrap; gap:10px; }
+.movie-showtime-slot {
+    display:flex;
+    min-width:150px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:9px 14px;
+    border:1px solid #75404b;
+    border-radius:10px;
+    color:#f4eef4;
+    background:#242129;
+    text-align:center;
+    text-decoration:none;
+    transition:transform .16s ease,border-color .16s ease,background-color .16s ease;
+}
+.movie-showtime-slot strong { color:#ff9baa; font-size:1rem; }
+.movie-showtime-slot small { margin-top:3px; color:#aaa1ab; font-size:.78rem; }
+.movie-showtime-slot:hover { transform:translateY(-2px); border-color:#ef667d; background:#30242c; }
+.movie-showtime-slot:focus-visible { outline:2px solid #ff9baa; outline-offset:2px; }
+
+.showtimes-layout {
+    position:sticky;
+    top:84px;
+    display:grid;
+    grid-template-columns:minmax(260px,34%) minmax(0,1fr);
+    height:calc(100vh - 100px);
+    min-height:420px;
+    overflow:hidden;
+    border:1px solid #39323b;
+    border-radius:16px;
+    background:#17151a;
+    box-shadow:0 12px 32px #0004;
+}
+.cinema-sidebar { min-width:0; overflow:hidden; border-right:1px solid #39323b; background:#1b191f; }
+.cinema-search { position:relative; display:block; padding:14px; border-bottom:1px solid #39323b; }
+.cinema-search .form-control { padding-right:40px; background:#242128; }
+.cinema-search > span:last-child { position:absolute; top:50%; right:28px; color:#aaa2ac; font-size:1.55rem; line-height:1; transform:translateY(-55%); }
+.cinema-sidebar-list { overflow:visible; }
+.cinema-sidebar-item {
+    display:flex;
+    align-items:center;
+    gap:14px;
+    min-height:66px;
+    padding:10px 16px;
+    border-bottom:1px solid #302b32;
+    color:#f0eaef;
+    text-decoration:none;
+}
+.cinema-sidebar-item:hover,.cinema-sidebar-item.active { color:#fff; background:#38242d; }
+.cinema-sidebar-logo {
+    display:grid;
+    flex:0 0 42px;
+    width:42px;
+    height:42px;
+    place-items:center;
+    border:1px solid #403943;
+    border-radius:8px;
+    background:#fff;
+    object-fit:contain;
+}
+.cinema-sidebar-name { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cinema-sidebar-arrow { color:#aaa2ac; font-size:1.6rem; line-height:1; }
+.cinema-show-more {
+    display:block;
+    min-width:130px;
+    margin:14px auto 18px;
+    padding:7px 18px;
+    border:1px solid #75404b;
+    border-radius:999px;
+    color:#ff9baa;
+    background:transparent;
+    font-weight:700;
+}
+.cinema-show-more:hover { color:#fff; background:#38242d; }
+.cinema-sidebar-empty { padding:18px; color:#aaa2ac; text-align:center; }
+.showtimes-results { display:flex; min-width:0; min-height:0; flex-direction:column; overflow:hidden; background:#17151a; }
+.selected-cinema-header {
+    display:flex;
+    flex:0 0 auto;
+    align-items:center;
+    gap:14px;
+    min-height:72px;
+    padding:14px 18px;
+    border-bottom:1px solid #39323b;
+    background:#1b191f;
+}
+.selected-cinema-info { min-width:0; flex:1; }
+.selected-cinema-info h1 { margin:0; color:#f7f3f5; font-size:1.15rem; font-weight:750; }
+.selected-cinema-info p { overflow:hidden; margin:4px 0 0; color:#aaa2ac; text-overflow:ellipsis; white-space:nowrap; }
+.selected-cinema-map { flex:0 0 auto; color:#ff9baa; text-decoration:none; }
+.selected-cinema-map:hover { color:#fff; text-decoration:underline; }
+.showtime-date-strip { display:grid; flex:0 0 auto; grid-template-columns:repeat(7,minmax(0,1fr)); gap:8px; padding:14px 18px; border-bottom:1px solid #39323b; }
+.showtime-date-option {
+    display:flex;
+    min-width:0;
+    min-height:68px;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    border:1px solid #403943;
+    border-radius:8px;
+    color:#ddd6df;
+    background:#211e25;
+    text-decoration:none;
+}
+.showtime-date-option strong { font-size:1.25rem; line-height:1.1; }
+.showtime-date-option span { overflow:hidden; max-width:100%; color:#aaa2ac; font-size:.75rem; text-overflow:ellipsis; white-space:nowrap; }
+.showtime-date-option:hover { border-color:#d85b71; color:#fff; }
+.showtime-date-option.active { border-color:#ed425f; color:#fff; background:#d83d59; }
+.showtime-date-option.active span { color:#ffe3e8; }
+.movie-showtime-list { display:flex; min-height:0; flex:1 1 auto; flex-direction:column; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; }
+.movie-showtime-list .movie-showtime-card { border:0; border-bottom:1px solid #39323b; border-radius:0; background:transparent; box-shadow:none; }
+.movie-showtime-list .movie-showtime-card { flex-shrink:0; }
+.movie-showtime-list .movie-showtime-card:last-child { border-bottom:0; }
+.movie-showtime-format { margin:0 0 12px; color:#ded7df; font-weight:650; }
+.movie-showtime-list .movie-showtime-slot { min-width:155px; }
+.movie-showtime-pagination { flex:0 0 auto; padding:12px 18px; }
+

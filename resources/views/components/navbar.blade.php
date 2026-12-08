@@ -20,11 +20,11 @@
                     data-bs-toggle="dropdown"
                     aria-expanded="false"
                 >
-                    Rạp chiếu
+                    Lịch chiếu
                 </button>
                 <ul class="dropdown-menu cb-cinema-menu">
                     <li>
-                        <a class="dropdown-item" href="{{ route('cinemas.index') }}">Danh sách rạp</a>
+                        <a class="dropdown-item" href="{{ route('showtimes.index') }}">Lịch chiếu theo rạp</a>
                     </li>
                     @if($headerCinemas->isNotEmpty())
                         <li><hr class="dropdown-divider"></li>

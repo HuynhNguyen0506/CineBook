@@ -16,7 +16,7 @@ class UserMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (!auth()->check()) {
-            return redirect()->route('login')
+            return redirect()->guest(route('login'))
                 ->with('error', 'Vui lòng đăng nhập để tiếp tục.');
         }
 

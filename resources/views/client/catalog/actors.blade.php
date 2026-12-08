@@ -7,7 +7,7 @@
     <header class="page-intro">
         <div class="section-eyebrow">CineBook</div>
         <h1>Diễn viên</h1>
-        <p class="mb-0">Tìm phim theo những gương mặt bạn yêu thích.</p>
+        <p class="mb-0">Tổng Hợp Thông Tin, Tiểu Sử Diễn Viên Hot Nhất Hiện Nay</p>
     </header>
 
     <form method="GET" action="{{ route('actors.index') }}" class="filter-panel row g-2">

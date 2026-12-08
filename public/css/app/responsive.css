@@ -1,0 +1,47 @@
+@media (min-width:768px) and (max-width:991px) {
+    .cb-nav .container { flex-wrap:wrap; gap:0 10px; padding-top:.4rem; padding-bottom:.25rem; }
+    .cb-nav-actions { order:1; }
+    .cb-nav-left { order:2; flex:0 0 100%; justify-content:space-evenly; margin:5px 0 0; }
+}
+@media (max-width:767px) {
+    .cb-nav .container { flex-wrap:wrap; gap:0 10px; padding-top:.4rem; padding-bottom:.25rem; }
+    .cb-nav-actions { order:1; }
+    .cb-nav-left { order:2; flex:0 0 100%; flex-wrap:wrap; justify-content:flex-start; gap:5px; margin:5px 0 0; overflow:visible; }
+    .cb-nav-search-form { right:0; }
+    .cb-nav .cb-nav-button { min-height:38px; padding:.45rem .68rem; }
+    .site-container { width:min(100% - 24px,1120px); }
+    .movie-filter-panel { position:static; }
+    .movies-results-heading { margin-top:12px; }
+    .home-hero { min-height:300px; padding:28px 23px; }
+    .hero-art,.hero-art.second { opacity:.2; right:-15px; }
+    .hero-slide { min-height:420px; padding:34px 22px 74px; }
+    .hero-slide:after { background:linear-gradient(90deg,#211b23f5 0%,#211b23dc 70%,#211b2388 100%); }
+    .hero-slide-content { width:100%; }
+    .hero-slide-status { margin-top:19px; }
+    .hero-brand-lockup { flex-wrap:wrap; }
+    .hero-brand-logo { flex-basis:42px; width:42px; height:42px; }
+    .hero-slide h1 { max-width:90%; font-size:2rem; }
+    .hero-slide-content p { max-width:95%; font-size:.92rem; }
+    .hero-slide-poster { right:-27px; bottom:4px; width:155px; height:220px; opacity:.22; }
+    .cinema-carousel .carousel-indicators { margin-left:22px; }
+    .feature-strip { grid-template-columns:1fr; gap:9px; }
+    .section-heading { margin-top:30px; }
+    .home-movie-catalog { margin-top:32px; }
+    .movie-card-body { padding:11px; }
+    .movie-title { font-size:.91rem; }
+    .showtime-card { align-items:flex-start; flex-direction:column; }
+    .showtime-card .btn { width:100%; }
+    .seat-summary { align-items:stretch; flex-direction:column; }
+    .auth-page { width:min(100% - 24px,520px); min-height:calc(100vh - 150px); padding:18px 0; }
+    .auth-brand { margin:0 0 13px 3px; }
+    .auth-shell { display:block; min-height:0; border-radius:20px; }
+    .auth-aside { display:none; }
+    .auth-main { padding:25px 20px; }
+    .auth-back { margin-bottom:24px; }
+}
+@media print {
+    body { background:#fff; }
+    .cb-nav,.site-footer,.no-print,.btn { display:none!important; }
+    .ticket { box-shadow:none; border:1px solid #aaa; color:#111; }
+}
+

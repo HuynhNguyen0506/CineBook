@@ -23,7 +23,7 @@ Route::get('/ticket/{booking}/scan', [BookingController::class, 'scan'])
     ->name('booking.ticket.scan');
 
 Route::get('/showtimes', [CatalogController::class, 'showtimes'])->name('showtimes.index');
-Route::get('/cinemas', [CatalogController::class, 'cinemas'])->name('cinemas.index');
+Route::redirect('/cinemas', '/showtimes')->name('cinemas.index');
 Route::get('/actors', [CatalogController::class, 'actors'])->name('actors.index');
 Route::get('/actors/{actor}', [CatalogController::class, 'showActor'])->name('actors.show');
 

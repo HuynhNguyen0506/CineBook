@@ -1,0 +1,12 @@
+/* Cinematic dark theme */
+body { background-color:var(--cb-bg); color:var(--cb-ink); }
+.bg-light { background-color:var(--cb-bg)!important; color:var(--cb-ink)!important; }
+a { color:#ff7186; }
+a:hover { color:#ffa0ad; }
+.cb-nav { background:rgba(24,22,27,.97); border-color:#302b32; box-shadow:0 4px 20px #0005; }
+.navbar-brand { color:#f7f3f5!important; }
+.brand-mark { background:linear-gradient(135deg,#ff526d,#bb66c9); box-shadow:0 5px 16px #ff526d38; }
+.cb-nav-logo { display:block; width:34px; height:34px; object-fit:contain; }
+.brand-accent,.section-eyebrow { color:#ff7186; }
+.cb-nav .nav-link { color:#c2bbc4; }
+.cb-nav .nav-link:hover,.cb-nav .nav-link.active { color:#ff7186; }

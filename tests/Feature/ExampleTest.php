@@ -27,7 +27,6 @@ class ExampleTest extends TestCase
     {
         $pages = [
             'showtimes.index' => 'Lịch chiếu',
-            'cinemas.index' => 'Rạp chiếu',
             'movies.index' => 'Phim chiếu',
             'reviews.index' => 'Review',
             'actors.index' => 'Diễn viên',
@@ -38,6 +37,9 @@ class ExampleTest extends TestCase
                 ->assertOk()
                 ->assertSee($label);
         }
+
+        $this->get(route('cinemas.index'))
+            ->assertRedirect(route('showtimes.index'));
 
         $this->get(route('showtimes.index', ['date' => '2026-12-05']))->assertOk();
         $this->get(route('actors.index', ['q' => 'test']))->assertOk();

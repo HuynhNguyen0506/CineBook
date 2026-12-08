@@ -127,7 +127,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-showtime-picker]').forEach((picker) => {
         const cinemaButtons = Array.from(picker.querySelectorAll('[data-cinema-button]'));
         const showtimeButtons = Array.from(picker.querySelectorAll('[data-showtime-button]'));
-        const seatButton = picker.querySelector('[data-booking-seat-button]');
 
         if (!cinemaButtons.length || !showtimeButtons.length) return;
 
@@ -142,16 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (available && !firstAvailable) firstAvailable = button;
             });
 
-            if (firstAvailable) {
-                firstAvailable.classList.add('active');
-                if (seatButton) {
-                    seatButton.dataset.seatUrl = firstAvailable.dataset.showtimeUrl;
-                    seatButton.disabled = false;
-                }
-            } else if (seatButton) {
-                seatButton.dataset.seatUrl = '';
-                seatButton.disabled = true;
-            }
+            if (firstAvailable) firstAvailable.classList.add('active');
         };
 
         cinemaButtons.forEach((button) => {
@@ -163,20 +153,47 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        showtimeButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                if (button.hidden) return;
-                showtimeButtons.forEach((item) => item.classList.remove('active'));
-                button.classList.add('active');
-                if (seatButton) {
-                    seatButton.dataset.seatUrl = button.dataset.showtimeUrl;
-                    seatButton.disabled = false;
-                }
-            });
-        });
-
         updateShowtimes();
     });
+
+    const cinemaList = document.querySelector('[data-cinema-list]');
+    const cinemaSearch = document.querySelector('[data-cinema-search]');
+    if (cinemaList && cinemaSearch) {
+        const cinemaOptions = Array.from(cinemaList.querySelectorAll('[data-cinema-option]'));
+        const emptyMessage = document.querySelector('[data-cinema-empty]');
+        const moreButton = document.querySelector('[data-cinema-more]');
+        let expanded = false;
+
+        const updateCinemaList = () => {
+            const searchTerm = cinemaSearch.value.trim().toLocaleLowerCase();
+            let matchingIndex = 0;
+
+            cinemaOptions.forEach((option) => {
+                const matches = option.dataset.cinemaName.includes(searchTerm);
+                const isSelected = option.getAttribute('aria-current') === 'page';
+                option.hidden = !matches || (!searchTerm && !expanded && matchingIndex >= 7 && !isSelected);
+                if (matches) matchingIndex += 1;
+            });
+
+            if (emptyMessage) emptyMessage.hidden = matchingIndex > 0;
+            if (moreButton) {
+                moreButton.hidden = searchTerm !== '' || matchingIndex <= 7;
+                moreButton.textContent = expanded ? 'Thu gọn' : 'Xem thêm';
+            }
+        };
+
+        cinemaSearch.addEventListener('input', () => {
+            expanded = false;
+            updateCinemaList();
+        });
+
+        moreButton?.addEventListener('click', () => {
+            expanded = !expanded;
+            updateCinemaList();
+        });
+
+        updateCinemaList();
+    }
 
     document.querySelectorAll('[data-password-toggle]').forEach((button) => {
         const input = document.getElementById(button.dataset.passwordToggle);
@@ -301,39 +318,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initializeSeatSelection();
-
-    const seatModalElement = document.getElementById('seatSelectionModal');
-    const seatModalBody = document.querySelector('[data-seat-modal-body]');
-    document.querySelectorAll('[data-booking-seat-button]').forEach((button) => {
-        button.addEventListener('click', async () => {
-            const seatUrl = button.dataset.seatUrl;
-            if (!seatUrl || !seatModalElement || !seatModalBody) return;
-
-            const modal = window.bootstrap ? window.bootstrap.Modal.getOrCreateInstance(seatModalElement) : null;
-            if (!modal) return;
-
-            seatModalBody.innerHTML = '<div class="text-center text-secondary py-5">Đang tải sơ đồ ghế...</div>';
-            modal.show();
-
-            try {
-                const response = await fetch(seatUrl, {
-                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin'
-                });
-                if (!response.ok) throw new Error('Không thể tải sơ đồ ghế');
-
-                const html = await response.text();
-                const documentFragment = new DOMParser().parseFromString(html, 'text/html');
-                const form = documentFragment.querySelector('form[action*="/book"]');
-                if (!form) throw new Error('Không tìm thấy sơ đồ ghế');
-
-                seatModalBody.replaceChildren(form);
-                initializeSeatSelection(seatModalBody);
-            } catch (error) {
-                seatModalBody.innerHTML = '<div class="alert alert-danger mb-0">Không thể tải sơ đồ ghế. Vui lòng thử lại.</div>';
-            }
-        });
-    });
 
     const printButton = document.querySelector('[data-print-ticket]');
     if (printButton) printButton.addEventListener('click', () => window.print());
