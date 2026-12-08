@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Client;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\User;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,19 +33,20 @@ class ProfileController extends Controller
         $emailChanged = $user->email !== $data['email'];
 
         if ($emailChanged) {
-            $user->forceFill(['email_verified_at' => null])->save();
+            $user->forceFill([
+                'email_verified_at' => null
+            ])->save();
+
+            // Xóa OTP cũ khi email thay đổi
+            \App\Models\Otp::where('user_id', $user->id)->delete();
         }
 
         $user->update($data);
 
-        if ($emailChanged) {
-            $user->sendEmailVerificationNotification();
-        }
-
         return redirect()->route('profile')->with(
             'success',
             $emailChanged
-                ? 'Đã cập nhật hồ sơ. Vui lòng xác minh email mới qua liên kết đã gửi.'
+                ? 'Đã cập nhật hồ sơ. Vui lòng xác minh email mới bằng OTP đã gửi.'
                 : 'Đã cập nhật hồ sơ.'
         );
     }
@@ -74,23 +74,16 @@ class ProfileController extends Controller
         return redirect()->route('profile')->with('success', 'Đã cập nhật ảnh đại diện.');
     }
 
-    public function sendVerification()
+        // Hiển thị trang nhập mã OTP
+    public function verifyEmailPage()
     {
         $user = auth()->user();
 
-        if ($user->hasVerifiedEmail()) {
-            return redirect()->route('profile')->with('success', 'Email của bạn đã được xác minh.');
+        if ($user->email_verified_at) {
+            return redirect()->route('profile')
+                ->with('success', 'Email của bạn đã được xác thực.');
         }
 
-        $user->sendEmailVerificationNotification();
-
-        return redirect()->route('profile')->with('success', 'Đã gửi liên kết xác minh email.');
-    }
-
-    public function verifyEmail(EmailVerificationRequest $request)
-    {
-        $request->fulfill();
-
-        return redirect()->route('profile')->with('success', 'Email của bạn đã được xác minh.');
+        return view('client.profile.verify-otp');
     }
 }

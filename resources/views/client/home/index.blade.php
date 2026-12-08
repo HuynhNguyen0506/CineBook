@@ -132,8 +132,6 @@
             </section>
         @endif
 
-
-
         @php
             $movieSections = [
                 [

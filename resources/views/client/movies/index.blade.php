@@ -11,8 +11,7 @@
         <aside class="movie-filter-column" aria-label="Bộ lọc phim">
             <section class="movie-filter-disclosure">
                 <div class="movie-filter-header">
-                    <span class="section-eyebrow d-block">Tìm kiếm</span>
-                    <strong>Lọc phim</strong>
+                    <span class="section-eyebrow d-block">Lọc phim</span>
                 </div>
                 <div class="filter-panel movie-filter-panel">
                     <form method="GET" action="{{ route('movies.index') }}">
@@ -41,31 +40,6 @@
                             </select>
                         </div>
                         <div class="mb-3">
-                            <span class="form-label small fw-semibold d-block mb-2">Thứ trong tuần</span>
-                            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Lọc phim theo thứ" data-movie-weekday-filter>
-                                <button
-                                    type="submit"
-                                    name="weekday"
-                                    value=""
-                                    class="btn btn-sm {{ request()->filled('weekday') ? 'btn-outline-primary' : 'btn-primary' }}"
-                                    aria-pressed="{{ request()->filled('weekday') ? 'false' : 'true' }}"
-                                >
-                                    Tất cả
-                                </button>
-                                @foreach($weekdays as $weekday => $label)
-                                    <button
-                                        type="submit"
-                                        name="weekday"
-                                        value="{{ $weekday }}"
-                                        class="btn btn-sm {{ (string) request('weekday') === (string) $weekday ? 'btn-primary' : 'btn-outline-primary' }}"
-                                        aria-pressed="{{ (string) request('weekday') === (string) $weekday ? 'true' : 'false' }}"
-                                    >
-                                        {{ $label }}
-                                    </button>
-                                @endforeach
-                            </div>
-                        </div>
-                        <div class="mb-3">
                             <label for="city" class="form-label small fw-semibold">Thành phố</label>
                             <select id="city" name="city" class="form-select">
                                 <option value="">Tất cả thành phố</option>
@@ -85,7 +59,7 @@
                     <hr class="filter-divider">
 
                     <div class="section-eyebrow">Khám phá theo gu</div>
-                    <h3 class="h6 fw-bold mb-3">Thể loại phim</h3>
+                    <br>
                     <nav class="movie-genre-tags" aria-label="Lọc theo thể loại">
                         <a
                             class="movie-genre-tag {{ request('genre') ? '' : 'active' }}"
@@ -111,8 +85,7 @@
         <section class="movie-results-column" aria-labelledby="movie-results-heading">
             <div class="section-heading movies-results-heading">
                 <div>
-                    <div class="section-eyebrow">Dành cho bạn</div>
-                    <h2 id="movie-results-heading">Danh sách phim</h2>
+                    <h2 id="movie-results-heading">Danh sách phim đang chiếu</h2>
                 </div>
                 <span class="text-secondary small">{{ $movies->total() }} kết quả</span>
             </div>
@@ -146,7 +119,6 @@
                                 @endif
                             </a>
                             <div class="movie-card-body">
-                                <span class="badge-soft {{ $movie->isCurrentlyShowing() ? '' : 'badge-coral' }}">{{ $movie->isCurrentlyShowing() ? 'Đang chiếu' : 'Sắp chiếu' }}</span>
                                 <h3 class="movie-title">{{ $movie->title }}</h3>
                                 <p class="movie-meta mb-3">{{ $movie->genre }} · {{ $movie->duration_minutes }} phút</p>
                                 <a

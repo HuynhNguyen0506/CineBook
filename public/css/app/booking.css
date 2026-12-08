@@ -1,0 +1,122 @@
+.showtime-picker {
+    margin-top:16px;
+    padding:18px;
+    border:1px solid #403943;
+    border-radius:16px;
+    background:#1b191f;
+}
+.showtime-picker .form-label { color:#e7e0e7; font-weight:650; }
+.showtime-picker .form-select { color:#f4eef4; background-color:#242129; border-color:#4b444e; }
+.showtime-picker .form-select:focus { border-color:#d85b71; box-shadow:0 0 0 .2rem #e84d6a30; }
+.movie-booking-layout { display:block; }
+.movie-showtimes { min-width:0; }
+.cinema-choice-list,.showtime-choice-list { display:flex; flex-wrap:wrap; gap:10px; }
+.cinema-choice-button,.showtime-choice-button {
+    display:flex;
+    flex:1 1 220px;
+    flex-direction:column;
+    align-items:flex-start;
+    min-width:220px;
+    padding:10px 12px;
+    border:1px solid #4b444e;
+    border-radius:12px;
+    color:#f4eef4;
+    background:#242129;
+    text-align:left;
+}
+.cinema-choice-button small,.showtime-choice-button small { margin-top:3px; color:#aaa1ab; }
+.cinema-choice-button:hover,.showtime-choice-button:hover { border-color:#d85b71; }
+.cinema-choice-button.active,.showtime-choice-button.active { border-color:#ef667d; background:#38242d; box-shadow:0 0 0 2px #e84d6a25; }
+.showtime-choice-button { text-decoration:none; }
+
+.booking-back {
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    margin-bottom:18px;
+    color:#aaa1ab;
+    font-size:.88rem;
+    font-weight:700;
+    text-decoration:none;
+    transition:color .15s ease,transform .15s ease;
+}
+.booking-back:hover {
+    color:#ffb1bc;
+    transform:translateX(-2px);
+}
+.booking-back:focus-visible {
+    color:#ffb1bc;
+    outline:2px solid #ed425f;
+    outline-offset:5px;
+    border-radius:4px;
+}
+
+.screen-label {
+    max-width:650px;
+    height:38px;
+    display:grid;
+    place-items:center;
+    margin:25px auto 36px;
+    padding:0 12px;
+    border:1px solid #5b3e4a;
+    border-top:0;
+    border-bottom:3px solid #ef667d;
+    border-radius:8px;
+    color:#ffd0d8;
+    background:linear-gradient(180deg,#3b2b34,#272229);
+    box-shadow:0 10px 24px #e84d6a1a;
+    letter-spacing:4px;
+    font-size:11px;
+    font-weight:800;
+}
+.seat span { width:32px; height:32px; border-radius:5px; }
+.seat input:focus-visible + span { outline:2px solid #fff; outline-offset:2px; }
+
+.review-movie-card {
+    padding:18px;
+    border:1px solid #403943;
+    border-radius:16px;
+    background:#1b191f;
+}
+.review-movie-poster {
+    flex:0 0 82px;
+    width:82px;
+    height:120px;
+    aspect-ratio:auto;
+    border-radius:9px;
+}
+.review-movie-poster.poster-placeholder { padding:8px; overflow:hidden; font-size:.65rem; text-align:center; }
+.review-movie-title { color:#f7f3f5; text-decoration:none; }
+.review-movie-title:hover { color:#ff9baa; }
+.review-rating { display:inline-block; color:#ffd277; font-weight:750; }
+.review-quote {
+    margin-top:16px;
+    padding:14px 16px;
+    border-left:3px solid #d85b71;
+    border-radius:0 10px 10px 0;
+    color:#e1dbe2;
+    background:#242129;
+    line-height:1.6;
+}
+.review-byline { display:flex; justify-content:space-between; gap:12px; color:#aaa2ac; font-size:.84rem; }
+.latest-review-card { padding:16px; border:1px solid #403943; border-radius:14px; background:#211e25; }
+
+.signup-benefits {
+    margin-top:22px;
+    padding:16px;
+    border:1px solid #694453;
+    border-radius:14px;
+    background:linear-gradient(135deg,#2c2029,#211e25);
+}
+.signup-benefits-title { display:flex; align-items:center; gap:9px; }
+.signup-benefits-title span { font-size:1.25rem; }
+.signup-benefits-title h2 { margin:0; color:#ffd1d8; font-size:1rem; font-weight:750; }
+.signup-benefits ul { display:grid; gap:7px; margin:12px 0 9px; padding-left:20px; color:#e1dbe2; font-size:.88rem; }
+.signup-benefits p { color:#a9a1aa; font-size:.78rem; }
+
+@media (max-width:767px) {
+    .showtime-picker { padding:14px; }
+
+    .review-movie-card { padding:14px; }
+}
+

@@ -22,6 +22,18 @@
             </aside>
 
             <section class="auth-main">
+                @php
+                    $authBackUrl = session('url.intended', route('home'));
+                    $appBaseUrl = rtrim(url('/'), '/');
+                    $backHost = is_string($authBackUrl) ? parse_url($authBackUrl, PHP_URL_HOST) : null;
+                    $appHost = parse_url($appBaseUrl, PHP_URL_HOST);
+                    if (!is_string($authBackUrl) || $backHost !== $appHost) {
+                        $authBackUrl = route('home');
+                    }
+                @endphp
+                <a class="auth-back" href="{{ $authBackUrl }}" aria-label="Quay lại trang trước">
+                    <span aria-hidden="true">←</span> Quay lại
+                </a>
                 <div class="auth-heading">
                     <div class="section-eyebrow">Tài khoản CineBook</div>
                     <h1>@yield('heading', 'Tài khoản')</h1>

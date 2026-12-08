@@ -4,6 +4,10 @@
 
 @section('content')
 <div class="site-container py-4">
+    <a href="{{ route('movies.show', $showtime->movie) }}#showtimes" class="booking-back">
+        <span aria-hidden="true">←</span> Quay lại chọn suất chiếu
+    </a>
+
     <div class="section-eyebrow">Bước 2 / 3 · Chọn chỗ ngồi</div>
     <h1 class="h2 fw-bold mb-1">Chọn ghế của bạn</h1>
     <p class="text-secondary">{{ $showtime->movie->title }} · {{ $showtime->screen->cinema->name }} · {{ $showtime->starts_at->format('d/m/Y · H:i') }}</p>

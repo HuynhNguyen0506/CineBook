@@ -53,7 +53,7 @@ class AuthController extends Controller
                 'phone' => $user->phone,
                 'role' => $user->role,
             ]);
-            return redirect()->route('home') -> with('success', 'Đăng nhập thành công!');
+            return redirect()->intended(route('home'))->with('success', 'Đăng nhập thành công!');
         } else {
             return redirect()->route('login') ->with('error', 'Tên đăng nhập/Email hoặc mật khẩu không chính xác.') ->withInput();
         }
