@@ -7,6 +7,7 @@
     <title>@yield('title', 'Tài khoản CineBook')</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/cinebook-icon.svg') }}">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
     @stack('styles')
 </head>

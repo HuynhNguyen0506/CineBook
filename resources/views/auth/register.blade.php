@@ -65,6 +65,9 @@
                     </button>
                 </div>
             </div>
+            <div class="col-12">
+                <x-turnstile />
+            </div>
         </div>
 
         <aside class="signup-benefits" aria-label="Quyền lợi thành viên CineBook">

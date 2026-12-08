@@ -37,7 +37,9 @@
                 <div class="invalid-feedback d-block">{{ $message }}</div>
             @enderror
         </div>
-
+        @if(session('login_captcha'))
+            <x-turnstile />
+        @endif
         <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">Đăng nhập</button>
         <p class="auth-switch">Chưa có tài khoản? <a href="{{ route('register') }}">Đăng ký ngay</a></p>
     </form>
