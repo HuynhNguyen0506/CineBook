@@ -72,7 +72,7 @@ class PricingService
         if ($rule->day_type === 'weekday' && $start->isWeekend()) {
             return false;
         }
-        if ($rule->start_time && $rule->end_time) {
+            if ($rule->start_time && $rule->end_time && $rule->start_time !== $rule->end_time) {
             $from = $rule->start_time;
             $to = $rule->end_time;
             // khung giờ qua nửa đêm, ví dụ 22:00 → 02:00

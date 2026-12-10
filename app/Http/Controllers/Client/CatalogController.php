@@ -8,6 +8,7 @@ use App\Models\Movie;
 use App\Models\Showtime;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class CatalogController extends Controller
 {
@@ -78,10 +79,16 @@ class CatalogController extends Controller
                 ]))
             ->filter(fn ($actor) => $actor['name'] !== '')
             ->groupBy(fn ($actor) => mb_strtolower($actor['name']))
-            ->map(fn ($appearances) => [
-                'name' => $appearances->first()['name'],
-                'movies' => $appearances->unique('movie_id')->pluck('movie_title')->values(),
-            ])
+                ->map(function ($appearances) {
+                    $name = $appearances->first()['name'];
+                    $photo = 'images/actors/' . Str::slug($name) . '.jpg';
+
+                    return [
+                        'name' => $name,
+                        'movies' => $appearances->unique('movie_id')->pluck('movie_title')->values(),
+                        'photo' => is_file(public_path($photo)) ? asset($photo) : null,
+                    ];
+                })
             ->when(! empty($filters['q']), fn ($actors) => $actors->filter(
                 fn ($actor) => str_contains(mb_strtolower($actor['name']), mb_strtolower($filters['q']))
             ))

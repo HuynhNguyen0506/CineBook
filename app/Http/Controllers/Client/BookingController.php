@@ -15,6 +15,8 @@ use App\Services\VnpayService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
 class BookingController extends Controller
@@ -420,10 +422,40 @@ class BookingController extends Controller
             'type' => 'booking',
             'data' => ['booking_id' => $lockedBooking->id],
         ]);
-
+        DB::afterCommit(fn () => $this->mailTicket($lockedBooking));
         return 'paid';
     }
 
+    // Gửi vé qua email sau khi lưu xong; lỗi gửi mail không được làm hỏng IPN
+    private function mailTicket(Booking $booking): void
+    {
+        try {
+            $booking->loadMissing('user', 'showtime.movie', 'showtime.screen.cinema', 'details');
+            $to = $booking->customer_email ?: $booking->user?->email;
+            if (!$to) {
+                return;
+            }
+
+            $showtime = $booking->showtime;
+            $link = URL::signedRoute('booking.ticket.scan', ['booking' => $booking]);
+
+            Mail::raw(implode("\n", [
+                'Cảm ơn bạn đã đặt vé tại CineBook!',
+                '',
+                'Mã đặt vé: ' . $booking->booking_code,
+                'Phim: ' . $showtime->movie->title,
+                'Rạp: ' . $showtime->screen->cinema->name . ' - ' . $showtime->screen->name,
+                'Suất chiếu: ' . $showtime->start_at->format('d/m/Y H:i'),
+                'Ghế: ' . $booking->details->pluck('seat_label')->join(', '),
+                'Tổng tiền: ' . number_format((float) $booking->total_amount, 0, ',', '.') . 'đ',
+                '',
+                'Xem vé điện tử và mã QR: ' . $link,
+            ]), fn ($message) => $message->to($to)->subject('Vé điện tử CineBook - ' . $booking->booking_code));
+        } catch (\Throwable $e) {
+            Log::warning('Không gửi được email vé', ['booking' => $booking->id, 'error' => $e->getMessage()]);
+        }
+    }
+    
     private function afterSettle(string $paymentResult, Booking $booking)
     {
         if ($paymentResult === 'expired') {
