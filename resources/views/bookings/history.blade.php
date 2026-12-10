@@ -69,9 +69,11 @@
                 </tbody>
             </table>
         </div>
-        <!-- <div class="mt-3">
-            {{ $bookings->links() }}
-        </div> -->
+        @if($bookings->hasPages())
+            <div class="bookings-pagination mt-4">
+                {{ $bookings->appends(['tab' => $tab])->links('pagination::bootstrap-5') }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection
