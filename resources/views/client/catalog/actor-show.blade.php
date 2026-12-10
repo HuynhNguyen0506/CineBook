@@ -6,10 +6,21 @@
 <div class="site-container py-4">
     <a href="{{ route('actors.index') }}" class="small fw-semibold">← Quay lại danh sách diễn viên</a>
 
-    <header class="page-intro mt-3">
-        <div class="section-eyebrow">Danh sách phim đã tham gia</div>
-        <h1>{{ $actorName }}</h1>
-        <p class="mb-0">{{ $movies->total() }} phim trong CineBook</p>
+    <header class="page-intro actor-detail-header mt-3">
+        <div class="actor-detail-photo">
+            @if($actorPhoto)
+                <img src="{{ $actorPhoto }}" alt="{{ $actorName }}" loading="lazy">
+            @else
+                <span class="actor-detail-initials" aria-hidden="true">
+                    {{ collect(explode(' ', $actorName))->map(fn ($w) => mb_substr($w, 0, 1))->take(2)->implode('') }}
+                </span>
+            @endif
+        </div>
+        <div class="actor-detail-info">
+            <div class="section-eyebrow">Danh sách phim đã tham gia</div>
+            <h1>{{ $actorName }}</h1>
+            <p class="mb-0">{{ $movies->total() }} phim trong CineBook</p>
+        </div>
     </header>
 
     <div class="row g-3 g-lg-4">

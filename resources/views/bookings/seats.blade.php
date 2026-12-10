@@ -42,11 +42,11 @@
         <div class="seat-summary">
             <div>
                 <div class="small text-secondary">Ghế đã chọn</div>
-                <strong id="selected-seats">Chưa chọn ghế</strong>
+                <strong id="selected-seats" aria-live="polite">Chưa chọn ghế</strong>
                 <div class="small text-secondary mt-1">Tối đa 10 ghế mỗi đơn</div>
             </div>
             <div class="d-flex align-items-center justify-content-between gap-3">
-                <div><div class="small text-secondary">Tạm tính</div><div id="seat-total" class="seat-summary-total">0đ</div></div>
+                <div><div class="small text-secondary">Tạm tính</div><div id="seat-total" class="seat-summary-total" aria-live="polite">0đ</div></div>
                 <button class="btn btn-primary px-4" type="submit">Đặt vé & thanh toán</button>
             </div>
         </div>

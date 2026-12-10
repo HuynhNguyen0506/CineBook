@@ -1,27 +1,22 @@
-<div
-    class="modal fade"
-    id="trailerModal"
-    tabindex="-1"
-    aria-labelledby="trailerModalLabel"
-    aria-hidden="true"
-    data-trailer-modal
->
-    <div class="modal-dialog modal-lg modal-dialog-centered">
-        <div class="modal-content bg-dark text-white">
-            <div class="modal-header border-secondary">
-                <h2 class="modal-title h5" id="trailerModalLabel">Trailer phim</h2>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Đóng"></button>
+<div class="modal fade trailer-modal" id="trailerModal" tabindex="-1"
+     aria-labelledby="trailerModalLabel" aria-hidden="true" data-trailer-modal>
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content trailer-modal-content">
+            <div class="modal-header trailer-modal-header">
+                <div>
+                    <span class="trailer-modal-eyebrow">Trailer phim</span>
+                    <h5 class="modal-title" id="trailerModalLabel" data-trailer-title>Trailer</h5>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng trailer"></button>
             </div>
-            <div class="modal-body p-0">
+            <div class="modal-body trailer-modal-body p-0">
                 <div class="ratio ratio-16x9">
-                    <video class="w-100 h-100 object-fit-contain d-none" controls playsinline data-trailer-video></video>
-                    <iframe
-                        class="w-100 h-100 d-none"
-                        title="Trailer phim"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                        allowfullscreen
-                        data-trailer-iframe
-                    ></iframe>
+                    <iframe data-trailer-iframe
+                            title="Trailer phim"
+                            referrerpolicy="strict-origin-when-cross-origin"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen></iframe>
+                    <video class="d-none" data-trailer-video controls playsinline></video>
                 </div>
             </div>
         </div>

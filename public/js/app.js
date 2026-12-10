@@ -50,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const trigger = event.relatedTarget;
             const source = trigger?.dataset.trailerSrc;
             if (!source) return;
+            const title = trailerModal.querySelector('[data-trailer-title]');
+            if (title) title.textContent = trigger.dataset.trailerTitle || 'Trailer';
 
             if (trigger.dataset.trailerKind === 'video' && trailerVideo) {
                 trailerVideo.src = source;
@@ -87,17 +89,25 @@ document.addEventListener('DOMContentLoaded', () => {
             const hostname = url.hostname.replace(/^www\./, '');
 
             if (hostname === 'youtu.be') {
-                return `https://www.youtube.com/embed/${url.pathname.slice(1)}`;
+                url.searchParams.set('autoplay', '1');
+                url.searchParams.set('rel', '0');
+                return `https://www.youtube.com/embed/${url.pathname.slice(1)}?${url.searchParams.toString()}`;
             }
 
             if (hostname === 'youtube.com' && url.pathname === '/watch' && url.searchParams.has('v')) {
-                return `https://www.youtube.com/embed/${url.searchParams.get('v')}`;
+                const videoId = url.searchParams.get('v');
+                const embedUrl = new URL(`https://www.youtube.com/embed/${videoId}`);
+                embedUrl.searchParams.set('autoplay', '1');
+                embedUrl.searchParams.set('rel', '0');
+                return embedUrl.toString();
             }
+
+            url.searchParams.set('autoplay', '1');
+            url.searchParams.set('rel', '0');
+            return url.toString();
         } catch {
             return source;
         }
-
-        return source;
     }
 
     document.querySelectorAll('img.movie-poster, img.movie-detail-poster, img.hero-slide-poster').forEach((image) => {
@@ -283,17 +293,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const total = selected.reduce((sum, input) => sum + Number(input.dataset.price || 0), 0);
 
             if (selectedOutput) selectedOutput.textContent = labels.length ? labels.join(', ') : 'Chưa chọn ghế';
-            if (totalOutput) totalOutput.textContent = `${formatPrice.format(total)}đ`;
+            if (totalOutput) {
+                totalOutput.textContent = `${formatPrice.format(total)}đ`;
+                totalOutput.classList.remove('seat-total-updated');
+                void totalOutput.offsetWidth;
+                totalOutput.classList.add('seat-total-updated');
+            }
         }
 
         seatInputs.forEach((input) => {
             input.addEventListener('change', () => {
                 const selectedCount = seatInputs.filter((seat) => seat.checked).length;
+                let rejected = false;
                 if (input.checked) {
                     const requestedSeatType = seatTypeOf(input);
                     const currentType = selectedSeatType || requestedSeatType;
                     if (selectedSeatType && requestedSeatType !== currentType) {
                         input.checked = false;
+                        rejected = true;
                         const message = root.querySelector('#seat-message');
                         if (message) {
                             message.textContent = 'Một đơn chỉ được chọn một loại ghế: ghế thường hoặc ghế VIP.';
@@ -302,8 +319,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
 
-                if (input.checked && selectedCount > 10) {
+                if (!rejected && input.checked && selectedCount > 10) {
                     input.checked = false;
+                    rejected = true;
                     const message = root.querySelector('#seat-message');
                     if (message) {
                         message.textContent = 'Bạn chỉ có thể chọn tối đa 10 ghế trong một đơn.';
@@ -311,6 +329,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
                 applySeatTypeLock();
+                updateSeatSummary();
+
+                const message = root.querySelector('#seat-message');
+                if (message && !rejected) {
+                    message.hidden = true;
+                }
             });
         });
 

@@ -89,11 +89,10 @@
             </div>
         @endif
 
-        @if ($reviews->hasPages())
-            <div class="mt-4">
-                {{ $reviews->links() }}
+            <div class="reviews-pagination mt-4">
+                {{ $reviews->links('pagination::bootstrap-5') }}
             </div>
-        @endif
+        
     </section>
 </div>
 @endsection

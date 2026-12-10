@@ -29,8 +29,6 @@ Route::get('/actors/{actor}', [CatalogController::class, 'showActor'])->name('ac
 
 Route::get('/movies', [MovieController::class, 'index'])->name('movies.index');
 
-Route::get('/movie-trailers/{filename}', [MovieController::class, 'trailer'])->name('movies.trailer');
-
 Route::get('/movies/{movie}', [MovieController::class, 'show'])->name('movies.show');
 
 Route::get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
