@@ -69,9 +69,9 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3">
+        <!-- <div class="mt-3">
             {{ $bookings->links() }}
-        </div>
+        </div> -->
     </div>
 </div>
 @endsection
