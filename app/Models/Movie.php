@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class Movie extends Model
 {
@@ -83,13 +84,6 @@ class Movie extends Model
         return in_array($this->status, self::CURRENT_STATUSES, true);
     }
 
-    public function hasLocalTrailer(): bool
-    {
-        return is_string($this->trailer_url)
-            && preg_match('/\Avideos\/[^\/\\\\]+\.(?:mp4|webm|ogg)\z/i', $this->trailer_url) === 1
-            && is_file(public_path($this->trailer_url));
-    }
-
     public function setPosterAttribute(?string $poster): void
     {
         $this->attributes['poster_path'] = $poster;
@@ -103,5 +97,22 @@ class Movie extends Model
     public function reviews()
     {
         return $this->hasMany(Review::class);
+    }
+
+        protected function trailerEmbedUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->trailer_url) {
+                return null;
+            }
+
+            preg_match(
+                '~(?:youtu\.be/|youtube\.com/(?:watch\?v=|embed/|shorts/))([A-Za-z0-9_-]{11})~',
+                $this->trailer_url,
+                $m
+            );
+
+            return isset($m[1]) ? 'https://www.youtube-nocookie.com/embed/' . $m[1] : null;
+        });
     }
 }

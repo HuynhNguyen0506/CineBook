@@ -35,6 +35,32 @@
 .detail-fact { color:#d5cdd5; border-color:#3c3740; background:#211e25; }
 .showtime-card { background:#211e25; }
 .showtime-card:hover { border-color:#75404b; background:#282129; }
+.trailer-play-button {
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    min-height:44px;
+    padding:.65rem 1.05rem;
+    border:1px solid #ed425f;
+    color:#fff;
+    background:linear-gradient(135deg,#ed425f,#c72d49);
+    box-shadow:0 8px 20px #ed425f38;
+    font-weight:800;
+}
+.trailer-play-button:hover,.trailer-play-button:focus-visible {
+    border-color:#ff7a90;
+    color:#fff;
+    background:linear-gradient(135deg,#ff5a75,#d93451);
+    box-shadow:0 10px 24px #ed425f55;
+}
+.trailer-modal { --bs-modal-bg:#17151a; }
+.trailer-modal .modal-dialog { max-width:min(960px,calc(100vw - 32px)); }
+.trailer-modal-content { overflow:hidden; border:1px solid #4a3942; border-radius:18px; background:#17151a; box-shadow:0 24px 70px #000c; }
+.trailer-modal-header { border-bottom-color:#40343d; background:linear-gradient(135deg,#241a20,#17151a); }
+.trailer-modal-header .modal-title { color:#fff; font-weight:800; }
+.trailer-modal-eyebrow { display:block; margin-bottom:3px; color:#ff7186; font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.trailer-modal-body { background:#000; }
+.trailer-modal-body iframe,.trailer-modal-body video { width:100%; height:100%; border:0; background:#000; }
 .screen-label { color:#ffc0cc; background:linear-gradient(90deg,transparent,#38252e,transparent); border-top-color:#bd596f; }
 .seat span { background:#234436; color:#a5e5c4; border-color:#356a51; }
 .seat.vip span { background:#49391e; color:#f1d28c; border-color:#78602d; }
@@ -42,6 +68,11 @@
 .seat.taken span { background:#38343b; border-color:#4b454f; color:#827b86; }
 .seat-summary { background:#1b191f; }
 .seat-summary-total { color:#ff7186; }
+.seat-summary-total.seat-total-updated { animation:seat-total-pulse .28s ease-out; }
+@keyframes seat-total-pulse {
+    0% { transform:scale(.94); opacity:.65; }
+    100% { transform:scale(1); opacity:1; }
+}
 .seat-legend { color:#c0b9c2; }
 .seat-legend span:before { background:#234436; border-color:#356a51; }
 .seat-legend .legend-vip:before { background:#49391e; border-color:#78602d; }

@@ -26,6 +26,7 @@ class ExampleTest extends TestCase
     public function test_catalog_pages_are_reachable_from_the_main_navigation(): void
     {
         $pages = [
+            'home' => 'Trang chủ',
             'showtimes.index' => 'Lịch chiếu',
             'movies.index' => 'Phim chiếu',
             'reviews.index' => 'Review',

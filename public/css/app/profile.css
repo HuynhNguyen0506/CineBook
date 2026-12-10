@@ -85,12 +85,12 @@
 .profile-form-actions { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:23px; padding-top:18px; border-top:1px solid #403943; }
 .profile-form-actions span { color:#a9a1aa; font-size:.82rem; }
 
-.movies-pagination .pagination { flex-wrap:wrap; gap:5px; }
-.movies-pagination .page-link { border-color:#403943; color:#f0e9f0; background:#211e25; }
-.movies-pagination .page-link:hover { z-index:1; border-color:#bd596f; color:#fff; background:#34232c; }
-.movies-pagination .page-item.active .page-link { border-color:#d84660; color:#fff; background:#d84660; }
-.movies-pagination .page-item.disabled .page-link { border-color:#38333b; color:#817982; background:#1b191f; }
-.movies-pagination .page-link:focus { box-shadow:0 0 0 .2rem #e84d6a30; }
+.movies-pagination, .reviews-pagination, .bookings-pagination .pagination { flex-wrap:wrap; gap:5px; }
+.movies-pagination, .reviews-pagination, .bookings-pagination .page-link { border-color:#403943; color:#f0e9f0; background:#211e25; }
+.movies-pagination, .reviews-pagination, .bookings-pagination .page-link:hover { z-index:1; border-color:#bd596f; color:#fff; background:#34232c; }
+.movies-pagination, .reviews-pagination, .bookings-pagination .page-item.active .page-link { border-color:#d84660; color:#fff; background:#d84660; }
+.movies-pagination, .reviews-pagination, .bookings-pagination .page-item.disabled .page-link { border-color:#38333b; color:#817982; background:#1b191f; }
+.movies-pagination, .reviews-pagination, .bookings-pagination .page-link:focus { box-shadow:0 0 0 .2rem #e84d6a30; }
 
 @media (max-width:991px) {
     .movie-filter-open { grid-template-columns:minmax(0,1fr); }

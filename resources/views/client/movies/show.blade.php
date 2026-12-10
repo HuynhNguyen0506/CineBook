@@ -43,14 +43,14 @@
                 @if($movie->description)
                     <p class="text-secondary lh-lg">{{ $movie->description }}</p>
                 @endif
-                @if($movie->trailer_url)
+                @if($movie->trailer_embed_url)
                     <button
                         type="button"
-                        class="btn btn-outline-primary"
+                        class="btn trailer-play-button"
                         data-bs-toggle="modal"
                         data-bs-target="#trailerModal"
-                        data-trailer-src="{{ $movie->hasLocalTrailer() ? route('movies.trailer', basename($movie->trailer_url)) : $movie->trailer_url }}"
-                        data-trailer-kind="{{ $movie->hasLocalTrailer() ? 'video' : 'embed' }}"
+                        data-trailer-src="{{ $movie->trailer_embed_url }}"
+                        data-trailer-title="{{ $movie->title }}"
                     >
                         ▶ Xem trailer
                     </button>

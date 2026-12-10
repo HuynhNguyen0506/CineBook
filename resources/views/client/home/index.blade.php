@@ -204,14 +204,14 @@
                                             @endif
                                         </a>
 
-                                        @if ($movie->trailer_url)
+                                        @if ($movie->trailer_embed_url)
                                             <button
                                                 type="button"
                                                 class="home-movie-play"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#trailerModal"
-                                                data-trailer-src="{{ $movie->hasLocalTrailer() ? route('movies.trailer', basename($movie->trailer_url)) : $movie->trailer_url }}"
-                                                data-trailer-kind="{{ $movie->hasLocalTrailer() ? 'video' : 'embed' }}"
+                                                data-trailer-src="{{ $movie->trailer_embed_url }}"
+                                                data-trailer-title="{{ $movie->title }}"
                                             >
                                                 <svg viewBox="0 0 24 24" aria-hidden="true">
                                                     <path d="M8 5v14l11-7z" fill="currentColor"></path>

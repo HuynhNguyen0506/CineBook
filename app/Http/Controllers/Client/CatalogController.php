@@ -144,6 +144,8 @@ class CatalogController extends Controller
             fn ($name) => mb_strtolower(trim((string) $name)) === $actorKey
         );
         $actorName = trim((string) $actorName);
+        $photoPath = 'images/actors/' . Str::slug($actorName) . '.jpg';
+        $actorPhoto = is_file(public_path($photoPath)) ? asset($photoPath) : null;
 
         $perPage = 12;
         $page = LengthAwarePaginator::resolveCurrentPage();
@@ -155,6 +157,6 @@ class CatalogController extends Controller
             ['path' => request()->url(), 'query' => request()->query()]
         );
 
-        return view('client.catalog.actor-show', compact('actorName', 'movies'));
+        return view('client.catalog.actor-show', compact('actorName', 'actorPhoto', 'movies'));
     }
 }

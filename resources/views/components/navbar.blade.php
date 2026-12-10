@@ -13,6 +13,8 @@
         </a>
 
         <div class="cb-nav-links cb-nav-left" aria-label="Điều hướng chính">
+            <a class="nav-link cb-nav-button {{ request()->routeIs('home', 'home.page') ? 'active' : '' }}"
+                href="{{ route('home') }}" @if(request()->routeIs('home', 'home.page')) aria-current="page" @endif>Trang chủ</a>
             <div class="dropdown">
                 <button
                     class="nav-link cb-nav-button dropdown-toggle {{ request()->routeIs('cinemas.*', 'showtimes.*') ? 'active' : '' }}"
